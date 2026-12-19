@@ -1,0 +1,9 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    { "name": "1. Open the app", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["open"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "2. Train model + open app", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["train"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "3. Preview as a website (localhost)", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["serve"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" },
+    { "name": "4. Run the checks", "type": "debugpy", "request": "launch", "program": "${workspaceFolder}/run.py", "args": ["check"], "cwd": "${workspaceFolder}", "console": "integratedTerminal" }
+  ]
+}

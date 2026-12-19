@@ -1,0 +1,1712 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1726">
+<title>Discharge Follow-up</title>
+<style>
+:root{
+  --bg:#f3f5f9;--surface:#fff;--ink:#101828;--ink-2:#344054;--muted:#667085;--line:#e4e7ec;--line-2:#f0f2f5;--soft:#f8f9fb;
+  --primary:#2f5bea;--primary-600:#2448c8;--primary-soft:#eef2ff;--primary-line:#c7d4fe;
+  --side:#0e1726;--side-2:#16223a;--side-ink:#b6c1d3;
+  --high:#d92d20;--high-soft:#fef3f2;--high-line:#fecdca;
+  --mod:#b54708;--mod-soft:#fffaeb;--mod-line:#fedf89;
+  --low:#067647;--low-soft:#ecfdf3;--low-line:#abefc6;
+  --violet:#6941c6;--violet-soft:#f4f3ff;--violet-line:#d9d6fe;
+  --r:16px;--r-sm:10px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 2px 8px rgba(16,24,40,.04);
+  --shadow-lg:0 12px 32px rgba(16,24,40,.12);
+  --head-h:0px;
+}
+*{box-sizing:border-box}
+/* No scroll anchoring: when the fixed header shrinks, the browser must not move the scroll position
+   (that pushed it back to the top, the header grew again, and the two fought each other). */
+html{-webkit-text-size-adjust:100%;overflow-anchor:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--primary-line);outline-offset:2px}
+[hidden]{display:none!important}
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-999px;z-index:99}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;border-radius:8px}
+.muted{color:var(--muted)}.small{font-size:.82rem}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--side) 264px,transparent 264px)}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px;padding:22px 14px;background:var(--side);color:var(--side-ink)}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 10px;color:#fff}
+.logo{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:linear-gradient(140deg,#5b82ff,#2f5bea);box-shadow:0 6px 16px rgba(47,91,234,.45)}
+.logo .ic{width:18px;height:18px;stroke-width:2.6}
+.brand strong{display:block;font-size:1rem;letter-spacing:-.01em;line-height:1.15}
+.brand small{color:#7f8ca3;font-size:.78rem}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--side-ink);font-weight:550;text-align:left;transition:background .15s,color .15s}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item[aria-selected=true],.nav-item[aria-current=page]{background:var(--side-2);color:#fff;box-shadow:inset 3px 0 0 #5b82ff}
+.nav-badges{display:none}
+.nav-label{white-space:nowrap}
+.nav-count{margin-left:auto;white-space:nowrap;flex:none;min-width:24px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.1);color:#d0d7e2;font-size:.74rem;font-weight:650;text-align:center;line-height:1.6}
+.nav-count.late{background:rgba(240,68,56,.16);color:#fda29b}
+.badge{min-width:22px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:.72rem;font-weight:700;text-align:center;line-height:1.55}
+.badge.late{background:#f04438}
+.side-foot{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.demo-note{padding:11px 12px;border:1px dashed rgba(255,255,255,.14);border-radius:10px;color:#7f8ca3;font-size:.76rem;line-height:1.45}
+.demo-note strong{color:#d0d7e2}
+.demo-note .by{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.14)}
+.main{min-width:0;display:flex;flex-direction:column}
+/* ---------- Fixed page header ---------- */
+.topbar{position:sticky;top:0;z-index:30;padding:26px 36px 16px;background:var(--bg);pointer-events:none}
+.topbar>*{pointer-events:auto}
+/* Soft fade under the fixed header. It's painted as part of the header's own background
+   (an extra 28px of padding that fades out, pulled back with a negative margin), not as a separate
+   overlay layer: the overlay version could show smeared, misplaced content in Edge/Chrome on Windows. */
+.topbar.condensed{padding-top:12px;padding-bottom:40px;margin-bottom:-28px;background:linear-gradient(to bottom,var(--bg) 0,var(--bg) calc(100% - 28px),rgba(243,245,249,.85) calc(100% - 20px),rgba(243,245,249,.4) calc(100% - 10px),rgba(243,245,249,0) 100%)}
+.topbar-row{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.title-wrap h1{font-size:1.65rem;letter-spacing:-.025em;line-height:1.2}
+.title-wrap h1:focus{outline:none}
+.title-wrap p{margin-top:4px;color:var(--muted)}
+.topbar.condensed .title-wrap h1{font-size:1.2rem}
+.topbar.condensed #page-sub{display:none}
+.topbar.condensed .back{margin-bottom:2px}
+.back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px -6px;padding:4px 8px;border:0;border-radius:8px;background:none;color:var(--primary);font-weight:600;font-size:.85rem}
+.back:hover{background:var(--primary-soft)}
+.back .ic{width:16px;height:16px}
+.clock-wrap{position:relative}
+.clock{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font-size:.82rem}
+.clock>.ic{width:16px;height:16px;color:var(--muted)}
+.clock-label{color:var(--muted)}
+.clock strong{margin-right:4px;font-weight:650}
+.pill-btn{border:0;border-radius:999px;background:var(--line-2);padding:4px 11px;color:var(--ink-2);font-size:.78rem;font-weight:650;transition:background .15s,color .15s}
+.pill-btn:hover{background:var(--primary-soft);color:var(--primary)}
+.pill-btn.armed{background:var(--high);color:#fff}
+.help-btn{display:grid;place-items:center;flex:none;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--muted);font-size:.78rem;font-weight:750;line-height:1}
+.help-btn:hover,.help-btn[aria-expanded=true]{border-color:var(--primary-line);background:var(--primary-soft);color:var(--primary)}
+.clock-tip{position:absolute;right:0;top:calc(100% + 8px);z-index:40;width:320px;max-width:calc(100vw - 32px);padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:var(--shadow-lg);font-size:.84rem;color:var(--ink-2)}
+.clock-tip strong{display:block;margin-bottom:4px;color:var(--ink);font-size:.9rem}
+.clock-tip ul{margin:8px 0;padding-left:18px}
+.clock-tip li{margin:3px 0}
+.content{flex:1;padding:6px 36px 32px}
+.foot{padding:28px 0 0;color:#98a2b3;font-size:.78rem}
+/* Progress toolbar (inside the fixed header) */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding:12px 14px 12px 20px}
+.topbar.condensed .toolbar{margin-top:10px;box-shadow:0 6px 18px -6px rgba(16,24,40,.10)}
+.progress-wrap{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
+.progress-text{color:var(--ink-2);font-size:.84rem;font-weight:600;white-space:nowrap}
+.progress{flex:1;max-width:260px;height:8px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.progress span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#5b82ff,var(--primary));transition:width .3s}
+.progress.done span{background:linear-gradient(90deg,#32d583,var(--low))}
+.mini-risk{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.mini-risk::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mini-risk.high{background:var(--high-soft);color:var(--high)}
+.mini-risk.moderate{background:var(--mod-soft);color:var(--mod)}
+.mini-risk.low{background:var(--low-soft);color:var(--low)}
+.toolbar-actions{display:flex;align-items:center;gap:6px}
+/* ---------- Toast ---------- */
+.toast{position:fixed;bottom:24px;right:24px;z-index:60;display:flex;align-items:center;gap:10px;max-width:min(420px,calc(100% - 32px));padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff;box-shadow:var(--shadow-lg);font-size:.88rem;font-weight:500;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:none}
+.toast .ic{color:#75e0a7}.toast.warn .ic{color:#fdb022}
+/* ---------- Cards & basics ---------- */
+.card{min-width:0;padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.card-h h2{font-size:1.02rem;letter-spacing:-.01em}
+.card-h p{color:var(--muted);font-size:.8rem}
+.step{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-weight:750;font-size:.88rem}
+.step .ic{width:17px;height:17px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.grid2:last-child{margin-bottom:0}
+.grid2>.field{margin-bottom:0}
+.field{min-width:0;margin:0 0 16px;padding:0;border:0}
+.field:last-child{margin-bottom:0}
+label,.label{display:block;margin-bottom:7px;color:var(--ink-2);font-size:.85rem;font-weight:600}
+legend.label{padding:0}
+.hint{margin:6px 0 0;color:var(--muted);font-size:.8rem}
+.hint.center{text-align:center;margin-top:10px}
+input[type=number],input[type=text],select{width:100%;height:42px;padding:0 12px;border:1px solid #d0d5dd;border-radius:var(--r-sm);background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04);transition:border-color .15s,box-shadow .15s}
+select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
+input[aria-invalid=true]{border-color:var(--high);box-shadow:0 0 0 4px var(--high-soft)}
+input::placeholder{color:#98a2b3}
+.select-sm{width:auto;height:36px;font-size:.85rem}
+.input-suffix{position:relative}
+.input-suffix input{padding-right:56px}
+.input-suffix span{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.82rem;pointer-events:none}
+input[type=number]::-webkit-inner-spin-button{opacity:.4}
+#assessment-form .card,#assessment-form .field{scroll-margin-top:calc(var(--head-h) + 16px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;margin:0;padding:0 16px;border:1px solid #d0d5dd;border-radius:var(--r-sm);background:#fff;color:var(--ink-2);font-size:.88rem;font-weight:650;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:background .15s,border-color .15s,transform .05s;cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{border-color:var(--primary);background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(47,91,234,.28)}
+.btn.primary:hover{background:var(--primary-600)}
+.btn.success{border-color:var(--low);background:var(--low);color:#fff}
+.btn.success:hover{background:#05603a}
+.btn.block{width:100%;height:46px;font-size:.95rem}
+.btn .ic{width:17px;height:17px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ghost-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:0;border-radius:var(--r-sm);background:none;color:var(--muted);font-size:.85rem;font-weight:600}
+.ghost-btn:hover{background:var(--line-2);color:var(--ink)}
+.ghost-btn .ic{width:15px;height:15px}
+/* ---------- Segmented controls ---------- */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:#eef0f4;max-width:100%}
+.seg.full{display:flex}
+.seg.full label{flex:1}
+.seg label{position:relative;margin:0;font-weight:inherit}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg span{display:block;padding:8px 16px;border-radius:9px;color:var(--ink-2);font-size:.87rem;font-weight:550;text-align:center;white-space:nowrap;transition:background .15s,color .15s,box-shadow .15s}
+.seg.yn span{min-width:72px}
+.seg label:hover span{color:var(--ink)}
+.seg input:checked+span{background:#fff;color:var(--primary);font-weight:650;box-shadow:0 1px 3px rgba(16,24,40,.12),0 0 0 1px rgba(16,24,40,.03)}
+.seg input:focus-visible+span{outline:3px solid var(--primary-line)}
+.seg input:disabled+span{opacity:.45;cursor:not-allowed}
+/* ---------- Condition tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles-end{margin-top:8px}
+.tile{position:relative;display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff;color:var(--ink-2);font-size:.86rem;font-weight:500;cursor:pointer;transition:border-color .15s,background .15s,opacity .15s}
+.tile:hover{border-color:#c1c8d4}
+.tile input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.tile .box{display:grid;place-items:center;flex:none;width:18px;height:18px;border:1.5px solid #c1c8d4;border-radius:5px;background:#fff;color:#fff;transition:background .15s,border-color .15s}
+.tile .box .ic{width:12px;height:12px;stroke-width:3.2;opacity:0}
+.tile input:checked+.box{border-color:var(--primary);background:var(--primary)}
+.tile input:checked+.box .ic{opacity:1}
+.tile:has(input:checked){border-color:var(--primary-line);background:var(--primary-soft);color:var(--ink)}
+.tile input:focus-visible+.box{outline:3px solid var(--primary-line);outline-offset:2px}
+.tile input:disabled{cursor:not-allowed}
+.tile:has(input:disabled){opacity:.45;cursor:not-allowed}
+.tile.none{font-weight:600}
+.tile small{display:block;color:var(--violet);font-size:.72rem;font-weight:600}
+.tile.flag:has(input:checked){border-color:var(--violet-line);background:var(--violet-soft)}
+.tile.flag input:checked+.box{border-color:var(--violet);background:var(--violet)}
+.more{margin-top:10px}
+.more summary,.coded summary{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;margin-left:-8px;border-radius:8px;color:var(--primary);font-size:.86rem;font-weight:650;list-style:none;cursor:pointer}
+.more summary::-webkit-details-marker,.coded summary::-webkit-details-marker{display:none}
+.more summary:hover,.coded summary:hover{background:var(--primary-soft)}
+.more summary .ic,.coded summary .ic{width:16px;height:16px;transition:transform .2s}
+.more[open] summary .ic,.coded[open] summary .ic{transform:rotate(90deg)}
+.more .tiles{margin-top:8px}
+.coded{padding:14px 22px}
+.coded[open]{padding-bottom:22px}
+.coded .grid2{margin-top:12px}
+/* ---------- New discharge layout ---------- */
+.assess-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+/* Result card: pinned below the header; extends to 12px above the bottom of the window and scrolls inside if taller */
+.result{position:sticky;top:calc(var(--head-h) + max(12px, var(--fade-h, 0px)));max-height:calc(100vh - var(--head-h) - max(12px, var(--fade-h, 0px)) - 12px);padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.placeholder{padding:34px 26px;text-align:center}
+.placeholder h2{font-size:1.05rem;margin-bottom:4px}
+.placeholder p{color:var(--muted);font-size:.86rem}
+.placeholder .missing{margin-top:12px;font-size:.8rem}
+.ring{--p:0;position:relative;display:grid;place-items:center;width:112px;height:112px;margin:0 auto 18px;border-radius:50%;background:conic-gradient(var(--primary) calc(var(--p) * 1turn),var(--line-2) 0);transition:background .3s}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff}
+.ring span{position:relative;font-size:1.3rem;font-weight:750;letter-spacing:-.02em}
+.hero{padding:24px 24px 20px;border-bottom:1px solid var(--line)}
+.result[data-risk=high] .hero{--c:var(--high);background:linear-gradient(160deg,var(--high-soft),#fff 75%)}
+.result[data-risk=moderate] .hero{--c:var(--mod);background:linear-gradient(160deg,var(--mod-soft),#fff 75%)}
+.result[data-risk=low] .hero{--c:var(--low);background:linear-gradient(160deg,var(--low-soft),#fff 75%)}
+.eyebrow{display:block;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.level{display:flex;align-items:center;gap:12px;margin:8px 0 2px;color:var(--c);font-size:2.2rem;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.level .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 15%,transparent)}
+.hero-sub{color:var(--ink-2);font-size:.88rem;font-weight:500}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:16px}
+.meter span{padding-top:8px;border-top:5px solid var(--line-2);border-radius:2px;color:#98a2b3;font-size:.7rem;font-weight:650;text-align:center}
+.meter span.on{color:var(--c);border-top-color:var(--c)}
+.result-section{padding:18px 24px 0}
+.result h3,.add h3{margin-bottom:10px;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.reasons,.steps{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+.reasons li,.steps li{display:flex;align-items:flex-start;gap:10px;font-size:.89rem;color:var(--ink-2)}
+.reasons .ic{width:16px;height:16px;margin-top:2px;color:var(--c,var(--muted))}
+.reasons li.none .ic{color:var(--low)}
+.reasons li.info{color:var(--violet)}
+.reasons li.info .ic{color:var(--violet)}
+.reasons li.info small{display:block;color:var(--muted);font-size:.78rem}
+.steps .ic{width:17px;height:17px;margin-top:1px;color:var(--primary)}
+.add{margin-top:20px;padding:20px 24px 22px;border-top:1px solid var(--line);background:var(--soft)}
+.add .field{margin-bottom:12px}
+/* ---------- Follow-up list ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.stat-ic{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px}
+.stat-ic .ic{width:20px;height:20px}
+.stat strong{display:block;font-size:1.55rem;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--muted);font-size:.8rem}
+.tone-blue .stat-ic{background:var(--primary-soft);color:var(--primary)}
+.tone-red .stat-ic{background:var(--high-soft);color:var(--high)}.tone-red strong{color:var(--high)}
+.tone-green .stat-ic{background:var(--low-soft);color:var(--low)}
+.tone-violet .stat-ic{background:var(--violet-soft);color:var(--violet)}
+.tone-grey .stat-ic{background:var(--line-2);color:var(--muted)}
+.queue-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.list-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.list-head h2{font-size:1.05rem}
+.filters{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line-2)}
+.filter{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink-2);font-size:.82rem;font-weight:600;transition:all .15s}
+.filter:hover{border-color:#c1c8d4}
+.filter[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+.cases{display:flex;flex-direction:column;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.case{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 16px 14px 0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left;transition:border-color .15s,box-shadow .15s}
+.case:hover{border-color:#c1c8d4;box-shadow:var(--shadow)}
+.case[aria-current=true]{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.case-bar{align-self:stretch;margin:-14px 0}
+.case-bar.high{background:var(--high)}.case-bar.moderate{background:#f79009}.case-bar.low{background:#17b26a}
+.case-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.case-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.case-top strong{font-size:.95rem}
+.case-reason{color:var(--ink-2);font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.case-owner{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.8rem}
+.case-owner .ic,.due .ic{width:14px;height:14px}
+.case-side{display:flex;flex-direction:column;align-items:flex-end;gap:7px}
+.due{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:.8rem;font-weight:550;white-space:nowrap}
+.due.late{color:var(--high);font-weight:700}.due.soon{color:var(--mod)}
+.empty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:34px 12px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;font-size:.86rem}
+.empty .ic{width:28px;height:28px;margin-bottom:6px;color:#98a2b3}
+.empty strong{color:var(--ink-2)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid transparent;border-radius:999px;font-size:.74rem;font-weight:650;white-space:nowrap;line-height:1.6}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.risk-high{border-color:var(--high-line);background:var(--high-soft);color:var(--high)}
+.chip.risk-moderate{border-color:var(--mod-line);background:var(--mod-soft);color:var(--mod)}
+.chip.risk-low{border-color:var(--low-line);background:var(--low-soft);color:var(--low)}
+.chip.st-pending{border-color:var(--line);background:var(--soft);color:var(--ink-2)}
+.chip.st-attempted{border-color:var(--mod-line);background:var(--mod-soft);color:var(--mod)}
+.chip.st-reached{border-color:var(--low-line);background:var(--low-soft);color:var(--low)}
+.chip.st-overdue{border-color:var(--high);background:var(--high);color:#fff}
+.chip.flag{border-color:var(--violet-line);background:var(--violet-soft);color:var(--violet)}
+/* Case detail: same behaviour as the result card */
+.detail{position:sticky;top:calc(var(--head-h) + max(12px, var(--fade-h, 0px)));max-height:calc(100vh - var(--head-h) - max(12px, var(--fade-h, 0px)) - 12px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line-2)}
+.detail-head h2{margin:2px 0;font-size:1.45rem;letter-spacing:-.025em}
+.detail-head h2:focus{outline:none}
+.detail-head p{color:var(--ink-2);font-size:.9rem}
+.detail-chips{display:flex;gap:6px;flex-wrap:wrap}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.fact{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:12px;border:1px solid var(--line-2);border-radius:12px;background:var(--soft)}
+.fact .ic{width:17px;height:17px;margin-top:2px;color:var(--muted)}
+.fact span{display:block;color:var(--muted);font-size:.74rem;font-weight:550}
+.fact strong{display:block;font-size:.9rem;font-weight:650}
+.fact.late{border-color:var(--high-line);background:var(--high-soft)}
+.fact.late .ic,.fact.late strong{color:var(--high)}
+.section-h{margin:22px 0 10px;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.log-card{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--soft)}
+.log-card .field{margin-bottom:12px}
+.log-card .seg{background:#e7eaf0}
+.log-card .btn-row{margin-top:4px}
+.log-card .btn-row .btn{flex:1}
+.banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;font-size:.88rem;font-weight:550}
+.banner.ok{border:1px solid var(--low-line);background:var(--low-soft);color:var(--low)}
+.banner.info{border:1px solid var(--primary-line);background:var(--primary-soft);color:var(--primary-600)}
+.banner.flag{margin-bottom:14px;border:1px solid var(--violet-line);background:var(--violet-soft);color:var(--violet)}
+.timeline{position:relative;margin:0;padding:0;list-style:none}
+.timeline li{position:relative;padding:0 0 18px 42px}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:14px;top:30px;bottom:2px;width:2px;border-radius:2px;background:var(--line)}
+.timeline li:last-child::before{display:none}
+.t-dot{position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--line-2);color:var(--muted)}
+.t-dot .ic{width:15px;height:15px}
+.t-added .t-dot{background:var(--primary-soft);color:var(--primary)}
+.t-attempt .t-dot{background:var(--mod-soft);color:var(--mod)}
+.t-reached .t-dot{background:var(--low-soft);color:var(--low)}
+.t-title{padding-top:4px;font-size:.9rem;font-weight:650}
+.t-meta{color:var(--muted);font-size:.78rem}
+.t-note{display:inline-block;max-width:100%;margin-top:7px;padding:8px 12px;border-radius:4px 12px 12px 12px;background:var(--line-2);color:var(--ink-2);font-size:.86rem;overflow-wrap:anywhere}
+.locked{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px dashed #d0d5dd;border-radius:12px;color:var(--muted);font-size:.84rem}
+.locked .ic{color:#98a2b3}
+.locked strong{display:block;color:var(--ink-2);font-size:.88rem}
+.detail-foot{display:flex;justify-content:flex-end;margin-top:22px;padding-top:14px;border-top:1px solid var(--line-2)}
+.danger-link{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--high);font-size:.84rem;font-weight:650}
+.danger-link:hover,.danger-link.armed{background:var(--high-soft)}
+.danger-link .ic{width:15px;height:15px}
+.detail-empty{padding:40px 10px;text-align:center;color:var(--muted)}
+/* ---------- Model & results ---------- */
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}
+.mini{padding:14px;border:1px solid var(--line-2);border-radius:12px;background:var(--soft)}
+.mini span{display:block;color:var(--muted);font-size:.76rem}
+.mini strong{font-size:1.35rem;letter-spacing:-.02em}
+.kv-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.kv-row:last-child{border-bottom:0}
+.kv-row span{color:var(--ink-2);font-size:.88rem}
+.kv-row small{display:block;color:var(--muted);font-size:.76rem}
+.kv-row strong{font-size:.95rem;white-space:nowrap}
+.kv-row strong .muted{font-weight:500}
+.notes{display:flex;flex-direction:column;gap:9px;margin:0;padding:0;list-style:none}
+.notes li{position:relative;padding-left:18px;color:var(--ink-2);font-size:.88rem}
+.notes li::before{content:"";position:absolute;left:2px;top:.6em;width:6px;height:6px;border-radius:50%;background:var(--primary-line)}
+/* ---------- Responsive ---------- */
+@media (min-width:1061px){.content{padding-bottom:12px}.foot{display:none}}
+@media (max-width:1240px){.assess-grid{grid-template-columns:minmax(0,1fr) 340px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1060px){.assess-grid,.queue-grid,.review-grid{grid-template-columns:1fr}.result,.detail{position:static;max-height:none;overflow:visible}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;background:none}
+  .side{position:fixed;inset:auto 0 0 0;z-index:50;height:auto;flex-direction:row;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}
+  .brand,.demo-note{display:none}
+  .nav{flex:2;flex-direction:row;gap:0}
+  .side-foot{flex:1;margin:0}
+  .nav-item{flex:1;flex-direction:column;justify-content:center;gap:3px;padding:7px 4px;font-size:.7rem;text-align:center}
+  .nav-item[aria-selected=true],.nav-item[aria-current=page]{box-shadow:none}
+  .nav-count{display:none!important}
+  .nav-badges{display:flex;gap:3px;position:absolute;top:2px;left:calc(50% + 6px);margin:0}
+  .badge{min-width:18px;padding:0 5px;font-size:.66rem}
+  .badge .lbl{display:none}
+  .main{padding-bottom:76px}
+  .topbar{padding:18px 16px 12px}
+  .topbar.condensed{padding-top:10px;padding-bottom:38px}
+  .topbar.condensed .clock-wrap{display:none}
+  .topbar.condensed .toolbar-actions{display:none}
+  .topbar.condensed .toolbar{margin-top:8px;padding:10px 14px}
+  .title-wrap h1{font-size:1.35rem}
+  .topbar.condensed .title-wrap h1{font-size:1.08rem}
+  .content{padding:4px 16px 20px}
+  .toast{bottom:84px;left:16px;right:16px;max-width:none}
+  .card{padding:18px}
+  .coded{padding:12px 18px}
+  .add,.result-section,.hero{padding-left:18px;padding-right:18px}
+}
+@media (max-width:560px){
+  .grid2,.tiles,.facts,.mini-stats{grid-template-columns:1fr}
+  .stats{gap:10px}
+  .stat{padding:12px;gap:10px}
+  .stat-ic{width:36px;height:36px}
+  .stat strong{font-size:1.3rem}
+  .seg.wrap{display:grid;grid-template-columns:repeat(2,1fr)}
+  .seg.wrap label:nth-child(2){grid-column:span 2;order:-1}
+  .seg.yn{display:flex}.seg.yn label{flex:1}
+  .clock-wrap{width:100%}
+  .clock{width:100%;flex-wrap:nowrap;gap:4px;padding:4px 4px 4px 10px;overflow-x:auto}
+  .clock-label{display:none}
+  .clock>.ic{display:none}
+  .clock strong{white-space:nowrap;margin-right:auto;font-size:.78rem}
+  .pill-btn{white-space:nowrap;padding:4px 7px;font-size:.72rem}
+  .help-btn{width:22px;height:22px}
+  .clock-tip{left:0;right:0;width:auto;max-width:none}
+  .seg.full:not(.methods){display:grid;grid-template-columns:repeat(2,1fr)}
+  .toolbar{padding:10px 12px}
+  .progress-wrap{min-width:0;width:100%}
+  .progress{max-width:none}
+  .toolbar-actions{width:100%;justify-content:space-between}
+  .toolbar-actions .select-sm{flex:1;min-width:0}
+  .case{grid-template-columns:4px minmax(0,1fr)}
+  .case-side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+}
+#jump-result{border:none;background:none;color:var(--primary-600);font-weight:650;font-size:.8rem;padding:4px 0;text-decoration:underline}
+.ref-title small{font-size:.78rem;color:#526179;white-space:nowrap}
+.result{scroll-margin-top:calc(var(--head-h) + 10px)}
+@media(min-width:1061px){#jump-result{display:none}}
+@media(max-width:450px){.progress-wrap:has(#jump-result:not([hidden])){gap:6px;justify-content:space-between}.progress-wrap:has(#jump-result:not([hidden])) .progress{display:none}.progress-text{font-size:.78rem}.mini-risk{font-size:.72rem}}
+/* Reviewer tools */
+.reviewer-bar,.reviewer-actions,.guide-button,.ref-title,.ref-choice,.ref-item{display:flex;align-items:center;gap:10px}
+.reviewer-bar{justify-content:space-between;padding:13px 36px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.demo-disclaimer{font-size:.83rem;color:#41516b}
+.demo-disclaimer strong{display:block;color:#145652;font-size:.9rem}
+.reviewer-actions{flex-wrap:wrap}
+.reviewer-actions .btn,.guide-button{font-size:.84rem;text-decoration:none;padding:0 13px;height:39px;border-radius:10px}
+.guide-button{background:white;color:var(--ink-2);border:1px solid var(--line);font-weight:600;gap:7px}
+.guide-button:hover{background:var(--soft)}
+#quick-guide{width:min(500px,92vw);max-height:88vh;border:none;border-radius:20px;padding:28px;color:var(--ink);box-shadow:var(--shadow-lg)}
+#quick-guide::backdrop{background:#10182888}
+#quick-guide h2{font-size:1.32rem;margin:10px 0}
+#quick-guide ol{padding-left:22px;color:var(--ink-2)}
+#quick-guide li{padding-left:4px;margin-bottom:12px}
+#quick-guide li::marker{font-weight:700;color:var(--primary)}
+#quick-guide .btn{margin-top:20px}
+.guide-close{float:right;border:none;background:var(--bg);border-radius:50%;font-size:22px;line-height:32px;width:34px}
+#target-note{margin-bottom:12px}
+.ref-choice{margin:12px 0 16px;cursor:pointer}
+.ref-choice input,.ref-item input{accent-color:var(--primary);width:17px;height:17px;margin:0;flex-shrink:0}
+.stats{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.stat{padding:15px 12px;align-items:flex-start;gap:9px}
+.stat-ic{width:32px;height:32px;border-radius:9px}
+.stat strong{font-size:1.35rem;margin-bottom:4px}
+.stat span{line-height:1.3;display:inline-block;color:#526179}
+.stat span.stat-ic{display:grid}
+.case-ref{font-size:.78rem;color:#0b6765;font-weight:600}
+.ref-panel{background:#f6fafb;border:1px solid #ccdfdf;border-radius:13px;padding:18px;margin:18px 0 0}
+.ref-title{justify-content:space-between}
+.ref-title h3{font-size:1.03rem}
+.ref-title strong,.ref-state{color:#05645f;font-size:.84rem}
+.ref-state{font-weight:650}
+.ref-state.late{color:var(--high)}
+.ref-meter{height:5px;margin:10px 0;background:#dfebeb;border-radius:4px;overflow:hidden}
+.ref-meter span{display:block;height:100%;background:#098779}
+.ref-panel .grid2{margin:14px 0}
+.ref-panel .grid2,.add .grid2{grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr))}
+.case-reason{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:1061px) and (max-width:1240px){
+  .case{grid-template-columns:4px minmax(0,1fr)}
+  .case-side{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+}
+.ref-steps{margin:14px 0 0}
+.ref-item{cursor:pointer;align-items:flex-start;font-weight:500;padding:10px 0;border-top:1px solid #dde8e9;margin:0}
+.ref-item input{margin-top:2px}
+.ref-item:has(input:disabled){color:#5c6c80;cursor:default}
+.ref-item.done{color:#00675f}
+.ref-item small{display:block;color:#546677;margin-top:2px}
+#start-referral,.retry{margin-top:14px}
+.retry{font-size:.84rem;color:#904807}
+#case-detail{scroll-padding:14px}
+@media(max-width:1390px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){
+  .reviewer-bar{padding:12px 16px}
+  .topbar.condensed .clock-wrap{display:block}
+  .topbar.condensed .topbar-row{gap:6px}
+  .topbar-row{gap:10px}
+  .ref-panel{padding:14px}
+  .result{padding:0}
+}
+@media(max-width:640px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reviewer-actions{width:100%;gap:7px;flex-wrap:nowrap}
+  .reviewer-actions .btn,.guide-button{padding:0 8px;gap:6px;font-size:.79rem;white-space:nowrap}
+  .reviewer-actions .btn{flex:1}
+  .demo-disclaimer{font-size:.78rem}
+  .clock{flex-wrap:wrap;border-radius:14px}
+  .clock strong{font-size:.74rem}
+  .stat{padding:12px 9px}
+  .nav-item{min-width:0}
+}
+@media(max-width:370px){
+  .stat .stat-ic,.guide-button .ic{display:none}
+  .clock strong{width:100%;text-align:center}
+  .clock{justify-content:center}
+  .detail,.list-card{padding:13px}
+  .ref-panel .grid2{gap:10px}
+  .ref-panel{padding:10px}
+  .seg.full:not(.methods) span{padding:8px 4px;font-size:.78rem}
+  .kv-row{flex-wrap:wrap}
+  .nav-item{font-size:.64rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="app">
+  <aside class="side" aria-label="App navigation">
+    <div class="brand">
+      <span class="logo"><i data-icon="cross"></i></span>
+      <div><strong>Discharge</strong><small>Follow-up</small></div>
+    </div>
+    <nav class="nav" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button type="button" class="nav-item" role="tab" id="tab-assess" data-page="assess" aria-controls="assess" aria-selected="true">
+        <i data-icon="plus-circle"></i><span class="nav-label">New discharge</span>
+      </button>
+      <button type="button" class="nav-item" role="tab" id="tab-queue" data-page="queue" aria-controls="queue" aria-selected="false" tabindex="-1">
+        <i data-icon="list"></i><span class="nav-label">Follow-up list</span><span class="nav-count" id="nav-count" hidden></span>
+        <span class="nav-badges"><span class="badge" id="nav-open"></span><span class="badge late" id="nav-overdue" hidden></span></span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <button type="button" class="nav-item" id="open-review" aria-current="false">
+        <i data-icon="chart"></i><span class="nav-label">Model &amp; results</span>
+      </button>
+      <p class="demo-note"><strong>Demo</strong> · fictional data only.<br>Not for patient care.<span class="by">Prince-Peter Yalley · v0.6.0</span></p>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="reviewer-bar">
+      <div class="demo-disclaimer"><strong>Reviewer demo · Not for patient care</strong> Fictional cases only. Never enter patient information.</div>
+      <div class="reviewer-actions">
+        <button type="button" class="guide-button" id="guide-open"><i data-icon="info"></i> Quick guide</button>
+        <a id="feedback-pdf" class="btn primary" download="Reviewer_Feedback_Form.pdf" href="data:application/pdf;base64,JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovQWNyb0Zvcm0gMiAwIFIKL1BhZ2VNb2RlIC9Vc2VOb25lCi9QYWdlcyAxMDMgMCBSCi9UeXBlIC9DYXRhbG9nCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9EQSAoXDA1N0hlbHYgMCBUZiAwIGcpCi9EUiA8PAovRW5jb2RpbmcgPDwKL1JMQUZlbmNvZGluZyAzIDAgUgo+PgovRm9udCA8PAovSGVsdiA0IDAgUgo+Pgo+PgovRmllbGRzIFsgNSAwIFIgOCAwIFIgMTEgMCBSIDE0IDAgUiAxNyAwIFIgMjAgMCBSIDIzIDAgUiAzMCAwIFIgMzEgMCBSIDMyIDAgUiAzMyAwIFIgMzQgMCBSIDM1IDAgUiAzNiAwIFIgNDQgMCBSIDUxIDAgUiA1OCAwIFIgNjUgMCBSIDcyIDAgUiA3OSAwIFIgODYgMCBSIDkzIDAgUiA5OSAwIFIgMTA1IDAgUiAxMDggMCBSIDExMSAwIFIgMTE1IDAgUiAxMTggMCBSIDExOSAwIFIgMTIyIDAgUiAxMzAgMCBSIF0KL1NpZ0ZsYWdzIDMKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0VuY29kaW5nCi9EaWZmZXJlbmNlcyBbIDI0IC9icmV2ZSAvY2Fyb24gL2NpcmN1bWZsZXggL2RvdGFjY2VudCAvaHVuZ2FydW1sYXV0IC9vZ29uZWsgL3JpbmcgL3RpbGRlIDM5IC9xdW90ZXNpbmdsZSA5NiAvZ3JhdmUgMTI4IC9idWxsZXQgL2RhZ2dlciAvZGFnZ2VyZGJsIC9lbGxpcHNpcyAvZW1kYXNoIC9lbmRhc2ggL2Zsb3JpbiAvZnJhY3Rpb24gL2d1aWxzaW5nbGxlZnQgL2d1aWxzaW5nbHJpZ2h0IC9taW51cyAvcGVydGhvdXNhbmQgL3F1b3RlZGJsYmFzZSAvcXVvdGVkYmxsZWZ0IC9xdW90ZWRibHJpZ2h0IC9xdW90ZWxlZnQgL3F1b3RlcmlnaHQgL3F1b3Rlc2luZ2xiYXNlIC90cmFkZW1hcmsgL2ZpIC9mbCAvTHNsYXNoIC9PRSAvU2Nhcm9uIC9ZZGllcmVzaXMgL1pjYXJvbiAvZG90bGVzc2kgL2xzbGFzaCAvb2UgL3NjYXJvbiAvemNhcm9uIDE2MCAvRXVybyAxNjQgL2N1cnJlbmN5IDE2NiAvYnJva2VuYmFyIDE2OCAvZGllcmVzaXMgL2NvcHlyaWdodCAvb3JkZmVtaW5pbmUgMTcyIC9sb2dpY2Fsbm90IC8ubm90ZGVmIC9yZWdpc3RlcmVkIC9tYWNyb24gL2RlZ3JlZSAvcGx1c21pbnVzIC90d29zdXBlcmlvciAvdGhyZWVzdXBlcmlvciAvYWN1dGUgL211IDE4MyAvcGVyaW9kY2VudGVyZWQgL2NlZGlsbGEgL29uZXN1cGVyaW9yIC9vcmRtYXNjdWxpbmUgMTg4IC9vbmVxdWFydGVyIC9vbmVoYWxmIC90aHJlZXF1YXJ0ZXJzIDE5MiAvQWdyYXZlIC9BYWN1dGUgL0FjaXJjdW1mbGV4IC9BdGlsZGUgL0FkaWVyZXNpcyAvQXJpbmcgL0FFIC9DY2VkaWxsYSAvRWdyYXZlIC9FYWN1dGUgL0VjaXJjdW1mbGV4IC9FZGllcmVzaXMgL0lncmF2ZSAvSWFjdXRlIC9JY2lyY3VtZmxleCAvSWRpZXJlc2lzIC9FdGggL050aWxkZSAvT2dyYXZlIC9PYWN1dGUgL09jaXJjdW1mbGV4IC9PdGlsZGUgL09kaWVyZXNpcyAvbXVsdGlwbHkgL09zbGFzaCAvVWdyYXZlIC9VYWN1dGUgL1VjaXJjdW1mbGV4IC9VZGllcmVzaXMgL1lhY3V0ZSAvVGhvcm4gL2dlcm1hbmRibHMgL2FncmF2ZSAvYWFjdXRlIC9hY2lyY3VtZmxleCAvYXRpbGRlIC9hZGllcmVzaXMgL2FyaW5nIC9hZSAvY2NlZGlsbGEgL2VncmF2ZSAvZWFjdXRlIC9lY2lyY3VtZmxleCAvZWRpZXJlc2lzIC9pZ3JhdmUgL2lhY3V0ZSAvaWNpcmN1bWZsZXggL2lkaWVyZXNpcyAvZXRoIC9udGlsZGUgL29ncmF2ZSAvb2FjdXRlIC9vY2lyY3VtZmxleCAvb3RpbGRlIC9vZGllcmVzaXMgL2RpdmlkZSAvb3NsYXNoIC91Z3JhdmUgL3VhY3V0ZSAvdWNpcmN1bWZsZXggL3VkaWVyZXNpcyAveWFjdXRlIC90aG9ybiAveWRpZXJlc2lzIF0KPj4KZW5kb2JqCjQgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL1N1YnR5cGUgL1R5cGUxCi9OYW1lIC9IZWx2Ci9UeXBlIC9Gb250Ci9FbmNvZGluZyAzIDAgUgo+PgplbmRvYmoKNSAwIG9iago8PAovQVAgPDwKL04gNiAwIFIKPj4KL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovREEgKFwwNTdIZWx2IDEwIFRmIFwwNTYwNzQ1MSBcMDU2MTg0MzE0IFwwNTYyNzg0MzEgcmcpCi9EViAoKQovRiA0Ci9GVCAvVHgKL0ZmIDgzODg2MDgKL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQo+PgovTWF4TGVuIDQwCi9QIDcgMCBSCi9SZWN0IFsgNDAgNTkxIDI4NiA2MTQgXQovU3VidHlwZSAvV2lkZ2V0Ci9UIChuYW1lKQovVFUgKE5hbWUpCi9UeXBlIC9Bbm5vdAovViAoKQo+PgplbmRvYmoKNiAwIG9iago8PAovQkJveCBbIDAgMCAyNDYgMjMgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgL1RleHQgXQovRm9udCA8PAovSGVsdiA0IDAgUgo+Pgo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDEyMwo+PgpzdHJlYW0KeJwdjTEOwkAMBHu/Yl9gnLXvLtcSoVQpQEi8AOiQCAU8HyfFzja7Gu1RrI/QXsfKlj2ad2J9isHAqKBjvctDtHphD2hLDsxuLNFxmcW04Zv0gh2Mog5S9+tHDtcfjssEecuggS0MV4KWyMlNXunbnLOc5bRM8gdEQR63CmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PAovQW5ub3RzIFsgNSAwIFIgOCAwIFIgMTEgMCBSIDE0IDAgUiAxNyAwIFIgMjAgMCBSIDIzIDAgUiAzMCAwIFIgMzEgMCBSIDMyIDAgUiAzMyAwIFIgMzQgMCBSIDM1IDAgUiAzNiAwIFIgMzcgMCBSIDQ1IDAgUiA0NiAwIFIgNDcgMCBSIDQ4IDAgUiA0OSAwIFIgNTAgMCBSIDUyIDAgUiA1MyAwIFIgNTQgMCBSIDU1IDAgUiA1NiAwIFIgNTcgMCBSIDU5IDAgUiA2MCAwIFIgNjEgMCBSIDYyIDAgUiA2MyAwIFIgNjQgMCBSIDY2IDAgUiA2NyAwIFIgNjggMCBSIDY5IDAgUiA3MCAwIFIgNzEgMCBSIDczIDAgUiA3NCAwIFIgNzUgMCBSIDc2IDAgUiA3NyAwIFIgNzggMCBSIDgwIDAgUiA4MSAwIFIgODIgMCBSIDgzIDAgUiA4NCAwIFIgODUgMCBSIDg3IDAgUiA4OCAwIFIgODkgMCBSIDkwIDAgUiA5MSAwIFIgOTIgMCBSIDk0IDAgUiA5NSAwIFIgOTYgMCBSIDk3IDAgUiA5OCAwIFIgOTkgMCBSIF0KL0NvbnRlbnRzIDEwMiAwIFIKL01lZGlhQm94IFsgMCAwIDYxMiA3OTIgXQovUGFyZW50IDEwMyAwIFIKL1Jlc291cmNlcyA8PAovRm9udCAxMjYgMCBSCi9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+Ci9Sb3RhdGUgMAovVHJhbnMgPDwKPj4KL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjggMCBvYmoKPDwKL0FQIDw8Ci9OIDkgMCBSCj4+Ci9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0RBIChcMDU3SGVsdiAxMCBUZiBcMDU2MDc0NTEgXDA1NjE4NDMxNCBcMDU2Mjc4NDMxIHJnKQovRFYgKCkKL0YgNAovRlQgL1R4Ci9GZiA4Mzg4NjA4Ci9NSyA8PAovQkMgWyAwLjYzNTI5NCAwLjcyOTQxMiAwLjc3MjU0OSBdCi9CRyBbIDAuOTQ1MDk4IDAuOTY4NjI3IDAuOTgwMzkyIF0KPj4KL01heExlbiA0NQovUCA3IDAgUgovUmVjdCBbIDMwMCA1OTEgNTcyIDYxNCBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKHJvbGUpCi9UVSAoUm9sZSBhbmQgY3JlZGVudGlhbHMpCi9UeXBlIC9Bbm5vdAovViAoKQo+PgplbmRvYmoKOSAwIG9iago8PAovQkJveCBbIDAgMCAyNzIgMjMgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgL1RleHQgXQovRm9udCA8PAovSGVsdiAxMCAwIFIKPj4KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAxMjIKPj4Kc3RyZWFtCnicHY05DsJQDER7n2JOYPznr26JUKoUICROAHRIhAKOj5Ni3jSzqJdqPqDeRmMPH5adWJ9iMLATzFjv8hBtudILtAcTwztrcVxmMe34BnPFDvakGaTu1Y8crj8clwnylqQFm9hcY9sCEbnJK/62z1nOclom+QNEgB69CmVuZHN0cmVhbQplbmRvYmoKMTAgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL1N1YnR5cGUgL1R5cGUxCi9OYW1lIC9IZWx2Ci9UeXBlIC9Gb250Ci9FbmNvZGluZyAzIDAgUgo+PgplbmRvYmoKMTEgMCBvYmoKPDwKL0FQIDw8Ci9OIDEyIDAgUgo+PgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9EQSAoXDA1N0hlbHYgMTAgVGYgXDA1NjA3NDUxIFwwNTYxODQzMTQgXDA1NjI3ODQzMSByZykKL0RWICgpCi9GIDQKL0ZUIC9UeAovRmYgODM4ODYwOAovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCj4+Ci9NYXhMZW4gNTAKL1AgNyAwIFIKL1JlY3QgWyA0MCA1MzkgMjg2IDU2MiBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKG9yZ2FuaXphdGlvbikKL1RVIChPcmdhbml6YXRpb24gd2hlcmUgeW91IHdvcmspCi9UeXBlIC9Bbm5vdAovViAoKQo+PgplbmRvYmoKMTIgMCBvYmoKPDwKL0JCb3ggWyAwIDAgMjQ2IDIzIF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIC9UZXh0IF0KL0ZvbnQgPDwKL0hlbHYgMTMgMCBSCj4+Cj4+Ci9TdWJ0eXBlIC9Gb3JtCi9UeXBlIC9YT2JqZWN0Ci9MZW5ndGggMTIzCj4+CnN0cmVhbQp4nB2NMQ7CQAwEe79iX2Ccte8u1xKhVClASLwA6JAIBTwfJ8XONrsa7VGsj9Bex8qWPZp3Yn2KwcCooGO9y0O0emEPaEsOzG4s0XGZxbThm/SCHYyiDlL360cO1x+OywR5y6CBLQxXgpbIyU1e6ducs5zltEzyB0RBHrcKZW5kc3RyZWFtCmVuZG9iagoxMyAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYQovU3VidHlwZSAvVHlwZTEKL05hbWUgL0hlbHYKL1R5cGUgL0ZvbnQKL0VuY29kaW5nIDMgMCBSCj4+CmVuZG9iagoxNCAwIG9iago8PAovQVAgPDwKL04gMTUgMCBSCj4+Ci9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0RBIChcMDU3SGVsdiAxMCBUZiBcMDU2MDc0NTEgXDA1NjE4NDMxNCBcMDU2Mjc4NDMxIHJnKQovRFYgKCkKL0YgNAovRlQgL1R4Ci9GZiA4Mzg4NjA4Ci9NSyA8PAovQkMgWyAwLjYzNTI5NCAwLjcyOTQxMiAwLjc3MjU0OSBdCi9CRyBbIDAuOTQ1MDk4IDAuOTY4NjI3IDAuOTgwMzkyIF0KPj4KL01heExlbiA0MgovUCA3IDAgUgovUmVjdCBbIDQwIDQ5MSAyODYgNTE0IF0KL1N1YnR5cGUgL1dpZGdldAovVCAoc3BlY2lhbHR5KQovVFUgKFByYWN0aWNlIGFyZWEgb3Igc3BlY2lhbHR5KQovVHlwZSAvQW5ub3QKL1YgKCkKPj4KZW5kb2JqCjE1IDAgb2JqCjw8Ci9CQm94IFsgMCAwIDI0NiAyMyBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiAvVGV4dCBdCi9Gb250IDw8Ci9IZWx2IDE2IDAgUgo+Pgo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDEyMwo+PgpzdHJlYW0KeJwdjTEOwkAMBHu/Yl9gnLXvLtcSoVQpQEi8AOiQCAU8HyfFzja7Gu1RrI/QXsfKlj2ad2J9isHAqKBjvctDtHphD2hLDsxuLNFxmcW04Zv0gh2Mog5S9+tHDtcfjssEecuggS0MV4KWyMlNXunbnLOc5bRM8gdEQR63CmVuZHN0cmVhbQplbmRvYmoKMTYgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL1N1YnR5cGUgL1R5cGUxCi9OYW1lIC9IZWx2Ci9UeXBlIC9Gb250Ci9FbmNvZGluZyAzIDAgUgo+PgplbmRvYmoKMTcgMCBvYmoKPDwKL0FQIDw8Ci9OIDE4IDAgUgo+PgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9EQSAoXDA1N0hlbHYgMTAgVGYgXDA1NjA3NDUxIFwwNTYxODQzMTQgXDA1NjI3ODQzMSByZykKL0RWICgpCi9GIDQKL0ZUIC9UeAovRmYgODM4ODYwOAovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCj4+Ci9NYXhMZW4gMTIKL1AgNyAwIFIKL1JlY3QgWyAzMDAgNTM5IDQwOCA1NjIgXQovU3VidHlwZSAvV2lkZ2V0Ci9UICh5ZWFycykKL1RVIChZZWFycyBpbiBwcmFjdGljZSkKL1R5cGUgL0Fubm90Ci9WICgpCj4+CmVuZG9iagoxOCAwIG9iago8PAovQkJveCBbIDAgMCAxMDggMjMgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgL1RleHQgXQovRm9udCA8PAovSGVsdiAxOSAwIFIKPj4KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAxMjMKPj4Kc3RyZWFtCnicHY0xDsIwEAT7fcW+4Dif7djXEqFUKUBIvADokAgFPD+Hi51tdjXipap3ik99shbdNbtxe0KpTNppmdsdD8iUq3mhtGCy6Ga1OC8LVBq/wVw5kLRJppmM6weH64/HdSbeSFI4olWMpoGY3PAK39+54IzTOmMHQaoergplbmRzdHJlYW0KZW5kb2JqCjE5IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhCi9TdWJ0eXBlIC9UeXBlMQovTmFtZSAvSGVsdgovVHlwZSAvRm9udAovRW5jb2RpbmcgMyAwIFIKPj4KZW5kb2JqCjIwIDAgb2JqCjw8Ci9BUCA8PAovTiAyMSAwIFIKPj4KL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovREEgKFwwNTdIZWx2IDEwIFRmIFwwNTYwNzQ1MSBcMDU2MTg0MzE0IFwwNTYyNzg0MzEgcmcpCi9EViAoKQovRiA0Ci9GVCAvVHgKL0ZmIDgzODg2MDgKL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQo+PgovTWF4TGVuIDEwCi9QIDcgMCBSCi9SZWN0IFsgNDIyIDUzOSA1NzIgNTYyIF0KL1N1YnR5cGUgL1dpZGdldAovVCAocmV2aWV3XDEzN2RhdGUpCi9UVSAoUmV2aWV3IGRhdGUgXDA1ME1NXDA1N0REXDA1N1lZWVlcMDUxKQovVHlwZSAvQW5ub3QKL1YgKCkKPj4KZW5kb2JqCjIxIDAgb2JqCjw8Ci9CQm94IFsgMCAwIDE1MCAyMyBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiAvVGV4dCBdCi9Gb250IDw8Ci9IZWx2IDIyIDAgUgo+Pgo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDEyMwo+PgpzdHJlYW0KeJwdjTsOwkAMRHufYk5gvF7vxy0RSpWCKBInADokQgHHj9li3jQzeuxWxDvYa6/aortkV+xPEghSEWjGfqcHcc1F3cAtmDS6aTHHOpNwwzeYCwaSOWeo8rh+6LT9cF4m0JsSG0assUIlEJMbvcL3d850pcsy0QFCiR63CmVuZHN0cmVhbQplbmRvYmoKMjIgMCBvYmoKPDwKL0Jhc2VGb250IC9IZWx2ZXRpY2EKL1N1YnR5cGUgL1R5cGUxCi9OYW1lIC9IZWx2Ci9UeXBlIC9Gb250Ci9FbmNvZGluZyAzIDAgUgo+PgplbmRvYmoKMjMgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci9PZmYgMjQgMCBSCi9ZZXMgMjUgMCBSCj4+Ci9OIDw8Ci9PZmYgMjYgMCBSCi9ZZXMgMjcgMCBSCj4+Ci9SIDw8Ci9PZmYgMjggMCBSCi9ZZXMgMjkgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovRmYgMAovSCAvTgovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCi9DQSAoNCkKPj4KL1AgNyAwIFIKL1JlY3QgWyAzMDAgNDk1IDMxMyA1MDggXQovU3VidHlwZSAvV2lkZ2V0Ci9UIChkZXZpY2VcMTM3Q29tcHV0ZXIpCi9UVSAoQ29tcHV0ZXIpCi9UeXBlIC9Bbm5vdAovViAvT2ZmCj4+CmVuZG9iagoyNCAwIG9iago8PAovQkJveCBbIDAgMCAxMyAxMyBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiBdCj4+Ci9TdWJ0eXBlIC9Gb3JtCi9UeXBlIC9YT2JqZWN0Ci9MZW5ndGggODgKPj4Kc3RyZWFtCnicLYuxEcAgDAN7ptAEHMYYmwmokx0S6pAi68c5ctL9N9IVCAOEjmiSxMytpFXcllkYcyB5iL/OA2eI8i+q1KLkbpJbwd6RouJxsixQjrzgzztsL/HZFsYKZW5kc3RyZWFtCmVuZG9iagoyNSAwIG9iago8PAovQkJveCBbIDAgMCAxMyAxMyBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiBdCj4+Ci9TdWJ0eXBlIC9Gb3JtCi9UeXBlIC9YT2JqZWN0Ci9MZW5ndGggNDU1Cj4+CnN0cmVhbQp4nGVTSY4bMQy8+xV6gcB9eYHPM18wksnBOczkkO+n2A7cRgIbIlESWcWlPy+8Phav69rl5FWwyRkOW6Ku6+tjEX6s8//6tr5ftv99ER6WDNsubev9umjn+o1T/XGwbH0ciPx1ebt8ItXWNGYwaSR5Pxj+Bd+vl9wpFaGrtzak1Pq5ajeFTWbapUq27rg26apezNvY4rgMyohBkM0OR1vKTuR2PG8LORxQMXIhkk00kbRSYe8rN3N25HJAltBzh0ti7Et2qIgHINvOPpEg8Ia2AzMTH7U7GG4DUUezwLlNu82ACD3U40qSBMoM6akCarfEiNXthcLkBdBiPHkCN2hp9uwzSHaxEfMLkCwiNVQIDzmiPKLET0EyXWHREY1OMwC0TidvWVL6EUUpdtyh6tZ5jPXRHGUd3SknYlgQQMP2goGKc6SEEyw6GuQ0Yku7yIFws8aDjkGGZfRt1LNz4K3j0mcLw3PK956ZPJEbtIiTiJ4YkOxZm2cmdDKO7oAvj05MHN6qz3Cs1WTmq9gbalSPEWYyKZBSLqzls2Q4jaL0RGaWrMmVJ4YEzAFqOGSY0DhxrAz4KBhrelv/b/99/cDX9/YHdDq7dwplbmRzdHJlYW0KZW5kb2JqCjI2IDAgb2JqCjw8Ci9CQm94IFsgMCAwIDEzIDEzIF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIF0KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCA4OQo+PgpzdHJlYW0KeJwly7kRgDAMRNHcVWwFGh2+VAEx9ACOMQHtI8ajnfcj3UkwINhAngt7j9ZetUU7myvmAMeJ/ZsnrkTVinoGtVA02rRkx7GBqeENrSxEyRbx+aT9A/L0FsYKZW5kc3RyZWFtCmVuZG9iagoyNyAwIG9iago8PAovQkJveCBbIDAgMCAxMyAxMyBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiBdCj4+Ci9TdWJ0eXBlIC9Gb3JtCi9UeXBlIC9YT2JqZWN0Ci9MZW5ndGggNDU0Cj4+CnN0cmVhbQp4nGVTSW4bQQy86xX9ggb35QU6218QEuegHOwc8v0UR4BGiCGhSVQ3WcVlPi+8Phav69ptTl2wUSEJW6Qt6+tjEX6s8//6sX5edqhL29qJkwU2xa3X+3XRzvUXp/rjYNn6OBD55/J2+USqbezggKUs0wfD/+D79ZIgqAhdvbXVtdbvVbspbDLTLlWydce1SVf1YkYWi+MyKCMGSXI7HBRTdiK343lbyOGAipELkWyiiaSVCntfuZmzI5cDsoSeO1wSCF6CXoh4ALLt7BMJAm9oOzAz8VG7g+E2EHU0D5zbtNsMiNBDPa4kSaDMkJ4qoHZLjFjdXihMXgAtxpMncIOWZs8+g2QXGzG/AMkiUkOF8JAjyiNK/BQk0xUWHdHoNANA63TyliWlH1GUYscdqm6dx06uOco6ulNOxHYMNGwvGKg4R0o4Jj4dDXIasaVYPQfCzRoPOgaZKzCjtjx467h0xEd4TvneM5MncoMWcRLREwOSPWvzzIROxtEd8OXRiYnDW/UZjrWazHwVe0ON6jHCTCYFUsqFtXyWDKdRlJ7IzJI1ufLEkIA5QA2HDBMaJ46VAR8FY01v6/v239cvfH1v/wCCSbt7CmVuZHN0cmVhbQplbmRvYmoKMjggMCBvYmoKPDwKL0JCb3ggWyAwIDAgMTMgMTMgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgXQo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDg4Cj4+CnN0cmVhbQp4nC2LsRHAIAwDe6bQBD6MMYYJqJMdEuqQIuvHOXLS/TfSFRgDjA5qGrVWt7EVddckKpgD0cPydR44A5V/YVqysbtpahl7RyTD4xRd4ESy4M87bC/zgxbMCmVuZHN0cmVhbQplbmRvYmoKMjkgMCBvYmoKPDwKL0JCb3ggWyAwIDAgMTMgMTMgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgXQo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDQ1NQo+PgpzdHJlYW0KeJxtU0mOGzEMvPsVeoHAfXmBzzNfMJLJwTnM5JDvp9gO3AYS2BCJksgqLv154fWxeF3Xbievgk3OcNgSdV1fH4vwY53/17f1/bLj74v0sGTYdmlb79dFO9dvnOqPg2Xr40Dkr8vb5XNtBFgaM6gskryH4j/o+/WSO6UidPXWhphaP1ftprDJTbtUydYd1yZd1Yt5G1scl0EZMQiy2eFoS9mJ3I7nbSGHAypGLkSyiSaSVirsfeVmzo5cDsgSeu5wSYx9yQ4V8QBk29knEgTe0HZgZuKjdgfDbSDqaBc4t2m3GRChh3pcSZJAmSE9VUDtlhixur1QmLwAWownT+AGLc2efQbJLjZifgGSRaSGCuEhR5RHlPgpSKYrLDqi0WkGgNbp5C1LSj+iKMWOO1TdOo+xQJqjrKM75URsx0DD9oKBinOkhBMsOhrkNGJLu8iBcLPGg45BhnX0bdSzdeCt49IRH+E55XvPTJ7IDVrESURPDEj2rM0zEzoZR3fAl0cnJg5v1Wc41moy81XsDTWqxwgzmRRIKRfW8lkynEZReiIzS9bkyhNDAmZ8ReOQYULjxLEy4KNgrOlt/bv99/UD39/bH/gCu98KZW5kc3RyZWFtCmVuZG9iagozMCAwIG9iago8PAovQVAgPDwKL0QgPDwKL09mZiAyNCAwIFIKL1llcyAyNSAwIFIKPj4KL04gPDwKL09mZiAyNiAwIFIKL1llcyAyNyAwIFIKPj4KL1IgPDwKL09mZiAyOCAwIFIKL1llcyAyOSAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9GZiAwCi9IIC9OCi9NSyA8PAovQkMgWyAwLjYzNTI5NCAwLjcyOTQxMiAwLjc3MjU0OSBdCi9CRyBbIDAuOTQ1MDk4IDAuOTY4NjI3IDAuOTgwMzkyIF0KL0NBICg0KQo+PgovUCA3IDAgUgovUmVjdCBbIDQwMyA0OTUgNDE2IDUwOCBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKGRldmljZVwxMzdQaG9uZSkKL1RVIChQaG9uZSkKL1R5cGUgL0Fubm90Ci9WIC9PZmYKPj4KZW5kb2JqCjMxIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovT2ZmIDI0IDAgUgovWWVzIDI1IDAgUgo+PgovTiA8PAovT2ZmIDI2IDAgUgovWWVzIDI3IDAgUgo+PgovUiA8PAovT2ZmIDI4IDAgUgovWWVzIDI5IDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ZmIDAKL0ggL04KL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQovQ0EgKDQpCj4+Ci9QIDcgMCBSCi9SZWN0IFsgNDg2IDQ5NSA0OTkgNTA4IF0KL1N1YnR5cGUgL1dpZGdldAovVCAoZGV2aWNlXDEzN1RhYmxldCkKL1RVIChUYWJsZXQpCi9UeXBlIC9Bbm5vdAovViAvT2ZmCj4+CmVuZG9iagozMiAwIG9iago8PAovQVAgPDwKL0QgPDwKL09mZiAyNCAwIFIKL1llcyAyNSAwIFIKPj4KL04gPDwKL09mZiAyNiAwIFIKL1llcyAyNyAwIFIKPj4KL1IgPDwKL09mZiAyOCAwIFIKL1llcyAyOSAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9GZiAwCi9IIC9OCi9NSyA8PAovQkMgWyAwLjYzNTI5NCAwLjcyOTQxMiAwLjc3MjU0OSBdCi9CRyBbIDAuOTQ1MDk4IDAuOTY4NjI3IDAuOTgwMzkyIF0KL0NBICg0KQo+PgovUCA3IDAgUgovUmVjdCBbIDE0NyA0NjcgMTYwIDQ4MCBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKHRyaWVkXDEzN1Jpc2spCi9UVSAoUmlzayBsZXZlbCkKL1R5cGUgL0Fubm90Ci9WIC9PZmYKPj4KZW5kb2JqCjMzIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovT2ZmIDI0IDAgUgovWWVzIDI1IDAgUgo+PgovTiA8PAovT2ZmIDI2IDAgUgovWWVzIDI3IDAgUgo+PgovUiA8PAovT2ZmIDI4IDAgUgovWWVzIDI5IDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ZmIDAKL0ggL04KL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQovQ0EgKDQpCj4+Ci9QIDcgMCBSCi9SZWN0IFsgMjMxIDQ2NyAyNDQgNDgwIF0KL1N1YnR5cGUgL1dpZGdldAovVCAodHJpZWRcMTM3T3V0cmVhY2gpCi9UVSAoT3V0cmVhY2gpCi9UeXBlIC9Bbm5vdAovViAvT2ZmCj4+CmVuZG9iagozNCAwIG9iago8PAovQVAgPDwKL0QgPDwKL09mZiAyNCAwIFIKL1llcyAyNSAwIFIKPj4KL04gPDwKL09mZiAyNiAwIFIKL1llcyAyNyAwIFIKPj4KL1IgPDwKL09mZiAyOCAwIFIKL1llcyAyOSAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9GZiAwCi9IIC9OCi9NSyA8PAovQkMgWyAwLjYzNTI5NCAwLjcyOTQxMiAwLjc3MjU0OSBdCi9CRyBbIDAuOTQ1MDk4IDAuOTY4NjI3IDAuOTgwMzkyIF0KL0NBICg0KQo+PgovUCA3IDAgUgovUmVjdCBbIDMxMCA0NjcgMzIzIDQ4MCBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKHRyaWVkXDEzN1JlZmVycmFsKQovVFUgKFJlZmVycmFsKQovVHlwZSAvQW5ub3QKL1YgL09mZgo+PgplbmRvYmoKMzUgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci9PZmYgMjQgMCBSCi9ZZXMgMjUgMCBSCj4+Ci9OIDw8Ci9PZmYgMjYgMCBSCi9ZZXMgMjcgMCBSCj4+Ci9SIDw8Ci9PZmYgMjggMCBSCi9ZZXMgMjkgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovRmYgMAovSCAvTgovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCi9DQSAoNCkKPj4KL1AgNyAwIFIKL1JlY3QgWyAzODggNDY3IDQwMSA0ODAgXQovU3VidHlwZSAvV2lkZ2V0Ci9UICh0cmllZFwxMzdEZW1lbnRpYSkKL1RVIChEZW1lbnRpYSBjYXNlKQovVHlwZSAvQW5ub3QKL1YgL09mZgo+PgplbmRvYmoKMzYgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci9PZmYgMjQgMCBSCi9ZZXMgMjUgMCBSCj4+Ci9OIDw8Ci9PZmYgMjYgMCBSCi9ZZXMgMjcgMCBSCj4+Ci9SIDw8Ci9PZmYgMjggMCBSCi9ZZXMgMjkgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovRmYgMAovSCAvTgovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCi9DQSAoNCkKPj4KL1AgNyAwIFIKL1JlY3QgWyA1MDMgNDY3IDUxNiA0ODAgXQovU3VidHlwZSAvV2lkZ2V0Ci9UICh0cmllZFwxMzdSZXN1bHRzKQovVFUgKFJlc3VsdHMpCi9UeXBlIC9Bbm5vdAovViAvT2ZmCj4+CmVuZG9iagozNyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8xIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDQ0IDAgUgovUmVjdCBbIDMwMi41IDM1My41IDMxNS41IDM2Ni41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChFYXNlIG9mIHVzZSB3aXRob3V0IGhlbHAgXDA1NSAxKQo+PgplbmRvYmoKMzggMCBvYmoKPDwKL0JCb3ggWyAtMC45IC0wLjkgOS4zNSA5LjM1IF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIF0KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAyMTgKPj4Kc3RyZWFtCnicdVFJDsIwDLznFf6ALTtpSPKCnuELSHDiUDjwfVyy0ZSqi6edRRpnAYG7PjNQKvfzbgRYL4GJrPXlfX2YDBgqsuSc89Jm5YvB4JbArQurXIVF0KidBmvmwAzGHnkzZ7MY/UyTWCAn7GPUGSaRCJcZmAK8j5o6SinkqgVashyiTx00TQHfvlsORzM2k6qrqLN/dNjSd+TO/xP+WusDiaz9tTbQiQP79XT//b3MR5sQijEvIiMh1g3y9AuyIk/tNTA4GLEavtKi6Nyowpo7UqO3x+rZfwDZBorjCmVuZHN0cmVhbQplbmRvYmoKMzkgMCBvYmoKPDwKL0JCb3ggWyAtMC45IC0wLjkgOS4zNSA5LjM1IF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIF0KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAxNjEKPj4Kc3RyZWFtCnicdY9LDsMgDET3PoUvYAvzEXCCrNMrVGpWXaRd9Pq1GiAFWvEbNG9G8o6Cm54FOZf92EDQ6BL0bG0o9/UOhzBYlWXnXJD2Vr8EgHqD+hRVXMECNGtiqHYOzhA8K2+wwg76zV4sshMTUtI3epGElwUNR3z9m9RxzvEYtUjL1sQU8ikaU8Rn3t6jMUwtpHSFTvcHR619Mqf8V/kT1jcH0FrsCmVuZHN0cmVhbQplbmRvYmoKNDAgMCBvYmoKPDwKL0JCb3ggWyAtMC45IC0wLjkgOS4zNSA5LjM1IF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIF0KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAyMjEKPj4Kc3RyZWFtCnicdZJNDoMgEIX3nGIuMBOGH4ETuK5XaFJXXdguev1C+VOsEuQl73uTPHQDhjXuOe60XqtgkHExGFLKlvf9KbKQUJUirbXldla/BAQeDTymsOIRLECzTgzWmYMzBPvIh7iJTZCyJkgFpI2VwQMZtpOfYJlBkoPPVVNNIbhctUhFSjpvQxeNKeLX9+jhGMYWinSFuvuHwzb9ZJ7yu+HvVB+IU39IlxMfoMkZmz7whbHMV/fB5H2+jqyYpGGWZi8ykc/YbnBwCGIN/NBCdG+ksM4drTHbx8Y/4At+XYuJCmVuZHN0cmVhbQplbmRvYmoKNDEgMCBvYmoKPDwKL0JCb3ggWyAtMC45IC0wLjkgOS4zNSA5LjM1IF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIF0KPj4KL1N1YnR5cGUgL0Zvcm0KL1R5cGUgL1hPYmplY3QKL0xlbmd0aCAxNjIKPj4Kc3RyZWFtCnicdY9BDsMgDATvfoU/YAsMBHhBzukXKjWnHtIe+v3SBkiAVpZhpZ1dyRtqXNPOaT/zWEGjSqPRsojL7/UOu1BYlLAxxun6Fz8HgFqD2hQVPIEZqNbAUOnsnC54VN5ggQ1YnI1KkI11KgZkq90UJrzMqNjj69+lhmP0+6lZCovywcVDVCaL772tR32YaijRBTrcHxzV9sEc8qfyJyxv5zZaVgplbmRzdHJlYW0KZW5kb2JqCjQyIDAgb2JqCjw8Ci9CQm94IFsgLTAuOSAtMC45IDkuMzUgOS4zNSBdCi9GaWx0ZXIgWyAvRmxhdGVEZWNvZGUgXQovRm9ybVR5cGUgMQovTWF0cml4IFsgMSAwIDAgMSAwIDAgXQovUmVzb3VyY2VzIDw8Ci9Qcm9jU2V0IFsgL1BERiBdCj4+Ci9TdWJ0eXBlIC9Gb3JtCi9UeXBlIC9YT2JqZWN0Ci9MZW5ndGggMjE5Cj4+CnN0cmVhbQp4nHWRSw7CMAxE9zmFL2DLzkdJT9A1vQISXbEAFlwfl/zaFBSlGXXeWJrkAQKr7ln3tp6rEWBdAp6sDeV7vZssGKqy5JwL0s7ql4DBo4HHFFZcwQI068RgnTk4Q7CPvJmLeRhydvJigbxwSEnP6EUSLDMwRXj/a+pommKuWqQlyzGFqYvGFPHte/RwDGMLKV2h7v7gsE0/maf8bvhrqw9kZeuvtYEiR1bmuf76u8z/bkIopXwRWQmx3iD7vchEPrXX4OAQxBr4ooXo3khhnTtaY7aP1bf/ABh+ikoKZW5kc3RyZWFtCmVuZG9iago0MyAwIG9iago8PAovQkJveCBbIC0wLjkgLTAuOSA5LjM1IDkuMzUgXQovRmlsdGVyIFsgL0ZsYXRlRGVjb2RlIF0KL0Zvcm1UeXBlIDEKL01hdHJpeCBbIDEgMCAwIDEgMCAwIF0KL1Jlc291cmNlcyA8PAovUHJvY1NldCBbIC9QREYgXQo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDE2Mgo+PgpzdHJlYW0KeJx1j0sOwyAMRPc+hS9gCxsQcIKskytUalZdpF30+qUNnya0QsYjzZuRvKHgmmfK8373FQRNfoKOVX35LzfYhcGqlK21XtqufgkAHQ06pqjiGSxAswaGaufJOQV75RVm2ICtJieK7MT4GPMOTiTiMqHhgM9/l1pOKeynFqmsJkSfumhMEZ97jx6dw9RCma5Qd39w1NoHc8h/lT9gfgHe7lpNCmVuZHN0cmVhbQplbmRvYmoKNDQgMCBvYmoKPDwKL0ZUIC9CdG4KL0ZmIDMyNzY4Ci9LaWRzIFsgMzcgMCBSIDQ1IDAgUiA0NiAwIFIgNDcgMCBSIDQ4IDAgUiA0OSAwIFIgXQovVCAocmF0aW5nXDEzNzEpCi9UVSAoRWFzZSBvZiB1c2Ugd2l0aG91dCBoZWxwKQo+PgplbmRvYmoKNDUgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8yIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMiA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzIgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA0NCAwIFIKL1JlY3QgWyAzNTAuNSAzNTMuNSAzNjMuNSAzNjYuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoRWFzZSBvZiB1c2Ugd2l0aG91dCBoZWxwIFwwNTUgMikKPj4KZW5kb2JqCjQ2IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMyAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzMgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8zIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNDQgMCBSCi9SZWN0IFsgMzk2LjUgMzUzLjUgNDA5LjUgMzY2LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEVhc2Ugb2YgdXNlIHdpdGhvdXQgaGVscCBcMDU1IDMpCj4+CmVuZG9iago0NyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzQgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci80IDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovNCA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDQ0IDAgUgovUmVjdCBbIDQ0Mi41IDM1My41IDQ1NS41IDM2Ni41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChFYXNlIG9mIHVzZSB3aXRob3V0IGhlbHAgXDA1NSA0KQo+PgplbmRvYmoKNDggMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci81IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzUgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA0NCAwIFIKL1JlY3QgWyA0OTAuNSAzNTMuNSA1MDMuNSAzNjYuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoRWFzZSBvZiB1c2Ugd2l0aG91dCBoZWxwIFwwNTUgNSkKPj4KZW5kb2JqCjQ5IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovTkEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci9OQSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKL05BIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNDQgMCBSCi9SZWN0IFsgNTQzLjUgMzUzLjUgNTU2LjUgMzY2LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEVhc2Ugb2YgdXNlIHdpdGhvdXQgaGVscCBcMDU1IE5BKQo+PgplbmRvYmoKNTAgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8xIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzEgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA1MSAwIFIKL1JlY3QgWyAzMDIuNSAzMjcuNSAzMTUuNSAzNDAuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoQ2xhcml0eSBvZiB0aGUgcmlzayBsZXZlbCBcMDU1IDEpCj4+CmVuZG9iago1MSAwIG9iago8PAovRlQgL0J0bgovRmYgMzI3NjgKL0tpZHMgWyA1MCAwIFIgNTIgMCBSIDUzIDAgUiA1NCAwIFIgNTUgMCBSIDU2IDAgUiBdCi9UIChyYXRpbmdcMTM3MikKL1RVIChDbGFyaXR5IG9mIHRoZSByaXNrIGxldmVsKQo+PgplbmRvYmoKNTIgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8yIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMiA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzIgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA1MSAwIFIKL1JlY3QgWyAzNTAuNSAzMjcuNSAzNjMuNSAzNDAuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoQ2xhcml0eSBvZiB0aGUgcmlzayBsZXZlbCBcMDU1IDIpCj4+CmVuZG9iago1MyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzMgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8zIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMyA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDUxIDAgUgovUmVjdCBbIDM5Ni41IDMyNy41IDQwOS41IDM0MC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChDbGFyaXR5IG9mIHRoZSByaXNrIGxldmVsIFwwNTUgMykKPj4KZW5kb2JqCjU0IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovNCAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzQgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci80IDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNTEgMCBSCi9SZWN0IFsgNDQyLjUgMzI3LjUgNDU1LjUgMzQwLjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKENsYXJpdHkgb2YgdGhlIHJpc2sgbGV2ZWwgXDA1NSA0KQo+PgplbmRvYmoKNTUgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci81IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzUgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA1MSAwIFIKL1JlY3QgWyA0OTAuNSAzMjcuNSA1MDMuNSAzNDAuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoQ2xhcml0eSBvZiB0aGUgcmlzayBsZXZlbCBcMDU1IDUpCj4+CmVuZG9iago1NiAwIG9iago8PAovQVAgPDwKL0QgPDwKL05BIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovTkEgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci9OQSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDUxIDAgUgovUmVjdCBbIDU0My41IDMyNy41IDU1Ni41IDM0MC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChDbGFyaXR5IG9mIHRoZSByaXNrIGxldmVsIFwwNTUgTkEpCj4+CmVuZG9iago1NyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8xIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDU4IDAgUgovUmVjdCBbIDMwMi41IDMwMS41IDMxNS41IDMxNC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChIb3cgd2VsbCB0aGUgcmVhc29ucyBleHBsYWluIHRoZSByZXN1bHQgXDA1NSAxKQo+PgplbmRvYmoKNTggMCBvYmoKPDwKL0ZUIC9CdG4KL0ZmIDMyNzY4Ci9LaWRzIFsgNTcgMCBSIDU5IDAgUiA2MCAwIFIgNjEgMCBSIDYyIDAgUiA2MyAwIFIgXQovVCAocmF0aW5nXDEzNzMpCi9UVSAoSG93IHdlbGwgdGhlIHJlYXNvbnMgZXhwbGFpbiB0aGUgcmVzdWx0KQo+PgplbmRvYmoKNTkgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8yIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMiA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzIgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA1OCAwIFIKL1JlY3QgWyAzNTAuNSAzMDEuNSAzNjMuNSAzMTQuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoSG93IHdlbGwgdGhlIHJlYXNvbnMgZXhwbGFpbiB0aGUgcmVzdWx0IFwwNTUgMikKPj4KZW5kb2JqCjYwIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMyAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzMgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8zIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNTggMCBSCi9SZWN0IFsgMzk2LjUgMzAxLjUgNDA5LjUgMzE0LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEhvdyB3ZWxsIHRoZSByZWFzb25zIGV4cGxhaW4gdGhlIHJlc3VsdCBcMDU1IDMpCj4+CmVuZG9iago2MSAwIG9iago8PAovQVAgPDwKL0QgPDwKLzQgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci80IDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovNCA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDU4IDAgUgovUmVjdCBbIDQ0Mi41IDMwMS41IDQ1NS41IDMxNC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChIb3cgd2VsbCB0aGUgcmVhc29ucyBleHBsYWluIHRoZSByZXN1bHQgXDA1NSA0KQo+PgplbmRvYmoKNjIgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci81IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzUgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA1OCAwIFIKL1JlY3QgWyA0OTAuNSAzMDEuNSA1MDMuNSAzMTQuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoSG93IHdlbGwgdGhlIHJlYXNvbnMgZXhwbGFpbiB0aGUgcmVzdWx0IFwwNTUgNSkKPj4KZW5kb2JqCjYzIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovTkEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci9OQSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKL05BIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNTggMCBSCi9SZWN0IFsgNTQzLjUgMzAxLjUgNTU2LjUgMzE0LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEhvdyB3ZWxsIHRoZSByZWFzb25zIGV4cGxhaW4gdGhlIHJlc3VsdCBcMDU1IE5BKQo+PgplbmRvYmoKNjQgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8xIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzEgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA2NSAwIFIKL1JlY3QgWyAzMDIuNSAyNzUuNSAzMTUuNSAyODguNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoU3VpdGFiaWxpdHkgb2YgdGhlIHN1Z2dlc3RlZCBuZXh0IHN0ZXBzIFwwNTUgMSkKPj4KZW5kb2JqCjY1IDAgb2JqCjw8Ci9GVCAvQnRuCi9GZiAzMjc2OAovS2lkcyBbIDY0IDAgUiA2NiAwIFIgNjcgMCBSIDY4IDAgUiA2OSAwIFIgNzAgMCBSIF0KL1QgKHJhdGluZ1wxMzc0KQovVFUgKFN1aXRhYmlsaXR5IG9mIHRoZSBzdWdnZXN0ZWQgbmV4dCBzdGVwcykKPj4KZW5kb2JqCjY2IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMiAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzIgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8yIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNjUgMCBSCi9SZWN0IFsgMzUwLjUgMjc1LjUgMzYzLjUgMjg4LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKFN1aXRhYmlsaXR5IG9mIHRoZSBzdWdnZXN0ZWQgbmV4dCBzdGVwcyBcMDU1IDIpCj4+CmVuZG9iago2NyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzMgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8zIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMyA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDY1IDAgUgovUmVjdCBbIDM5Ni41IDI3NS41IDQwOS41IDI4OC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChTdWl0YWJpbGl0eSBvZiB0aGUgc3VnZ2VzdGVkIG5leHQgc3RlcHMgXDA1NSAzKQo+PgplbmRvYmoKNjggMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci80IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNCA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzQgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA2NSAwIFIKL1JlY3QgWyA0NDIuNSAyNzUuNSA0NTUuNSAyODguNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoU3VpdGFiaWxpdHkgb2YgdGhlIHN1Z2dlc3RlZCBuZXh0IHN0ZXBzIFwwNTUgNCkKPj4KZW5kb2JqCjY5IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovNSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzUgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci81IDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNjUgMCBSCi9SZWN0IFsgNDkwLjUgMjc1LjUgNTAzLjUgMjg4LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKFN1aXRhYmlsaXR5IG9mIHRoZSBzdWdnZXN0ZWQgbmV4dCBzdGVwcyBcMDU1IDUpCj4+CmVuZG9iago3MCAwIG9iago8PAovQVAgPDwKL0QgPDwKL05BIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovTkEgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci9OQSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDY1IDAgUgovUmVjdCBbIDU0My41IDI3NS41IDU1Ni41IDI4OC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChTdWl0YWJpbGl0eSBvZiB0aGUgc3VnZ2VzdGVkIG5leHQgc3RlcHMgXDA1NSBOQSkKPj4KZW5kb2JqCjcxIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzEgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8xIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNzIgMCBSCi9SZWN0IFsgMzAyLjUgMjQ5LjUgMzE1LjUgMjYyLjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKFVzZWZ1bG5lc3Mgb2YgdGhlIGZvbGxvd1wwNTV1cCBsaXN0IGZvciBvdXRyZWFjaCBcMDU1IDEpCj4+CmVuZG9iago3MiAwIG9iago8PAovRlQgL0J0bgovRmYgMzI3NjgKL0tpZHMgWyA3MSAwIFIgNzMgMCBSIDc0IDAgUiA3NSAwIFIgNzYgMCBSIDc3IDAgUiBdCi9UIChyYXRpbmdcMTM3NSkKL1RVIChVc2VmdWxuZXNzIG9mIHRoZSBmb2xsb3dcMDU1dXAgbGlzdCBmb3Igb3V0cmVhY2gpCj4+CmVuZG9iago3MyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzIgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8yIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMiA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDcyIDAgUgovUmVjdCBbIDM1MC41IDI0OS41IDM2My41IDI2Mi41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChVc2VmdWxuZXNzIG9mIHRoZSBmb2xsb3dcMDU1dXAgbGlzdCBmb3Igb3V0cmVhY2ggXDA1NSAyKQo+PgplbmRvYmoKNzQgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8zIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMyA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzMgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA3MiAwIFIKL1JlY3QgWyAzOTYuNSAyNDkuNSA0MDkuNSAyNjIuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoVXNlZnVsbmVzcyBvZiB0aGUgZm9sbG93XDA1NXVwIGxpc3QgZm9yIG91dHJlYWNoIFwwNTUgMykKPj4KZW5kb2JqCjc1IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovNCAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzQgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci80IDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNzIgMCBSCi9SZWN0IFsgNDQyLjUgMjQ5LjUgNDU1LjUgMjYyLjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKFVzZWZ1bG5lc3Mgb2YgdGhlIGZvbGxvd1wwNTV1cCBsaXN0IGZvciBvdXRyZWFjaCBcMDU1IDQpCj4+CmVuZG9iago3NiAwIG9iago8PAovQVAgPDwKL0QgPDwKLzUgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci81IDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovNSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDcyIDAgUgovUmVjdCBbIDQ5MC41IDI0OS41IDUwMy41IDI2Mi41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChVc2VmdWxuZXNzIG9mIHRoZSBmb2xsb3dcMDU1dXAgbGlzdCBmb3Igb3V0cmVhY2ggXDA1NSA1KQo+PgplbmRvYmoKNzcgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci9OQSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKL05BIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovTkEgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA3MiAwIFIKL1JlY3QgWyA1NDMuNSAyNDkuNSA1NTYuNSAyNjIuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoVXNlZnVsbmVzcyBvZiB0aGUgZm9sbG93XDA1NXVwIGxpc3QgZm9yIG91dHJlYWNoIFwwNTUgTkEpCj4+CmVuZG9iago3OCAwIG9iago8PAovQVAgPDwKL0QgPDwKLzEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8xIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDc5IDAgUgovUmVjdCBbIDMwMi41IDIyMy41IDMxNS41IDIzNi41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChDbGFyaXR5IG9mIHRoZSByZWZlcnJhbCBjaGVja2xpc3QgXDA1NSAxKQo+PgplbmRvYmoKNzkgMCBvYmoKPDwKL0ZUIC9CdG4KL0ZmIDMyNzY4Ci9LaWRzIFsgNzggMCBSIDgwIDAgUiA4MSAwIFIgODIgMCBSIDgzIDAgUiA4NCAwIFIgXQovVCAocmF0aW5nXDEzNzYpCi9UVSAoQ2xhcml0eSBvZiB0aGUgcmVmZXJyYWwgY2hlY2tsaXN0KQo+PgplbmRvYmoKODAgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8yIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMiA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzIgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA3OSAwIFIKL1JlY3QgWyAzNTAuNSAyMjMuNSAzNjMuNSAyMzYuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoQ2xhcml0eSBvZiB0aGUgcmVmZXJyYWwgY2hlY2tsaXN0IFwwNTUgMikKPj4KZW5kb2JqCjgxIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMyAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzMgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8zIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNzkgMCBSCi9SZWN0IFsgMzk2LjUgMjIzLjUgNDA5LjUgMjM2LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKENsYXJpdHkgb2YgdGhlIHJlZmVycmFsIGNoZWNrbGlzdCBcMDU1IDMpCj4+CmVuZG9iago4MiAwIG9iago8PAovQVAgPDwKL0QgPDwKLzQgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci80IDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovNCA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDc5IDAgUgovUmVjdCBbIDQ0Mi41IDIyMy41IDQ1NS41IDIzNi41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChDbGFyaXR5IG9mIHRoZSByZWZlcnJhbCBjaGVja2xpc3QgXDA1NSA0KQo+PgplbmRvYmoKODMgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci81IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzUgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA3OSAwIFIKL1JlY3QgWyA0OTAuNSAyMjMuNSA1MDMuNSAyMzYuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoQ2xhcml0eSBvZiB0aGUgcmVmZXJyYWwgY2hlY2tsaXN0IFwwNTUgNSkKPj4KZW5kb2JqCjg0IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovTkEgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci9OQSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKL05BIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgNzkgMCBSCi9SZWN0IFsgNTQzLjUgMjIzLjUgNTU2LjUgMjM2LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKENsYXJpdHkgb2YgdGhlIHJlZmVycmFsIGNoZWNrbGlzdCBcMDU1IE5BKQo+PgplbmRvYmoKODUgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8xIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMSA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzEgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA4NiAwIFIKL1JlY3QgWyAzMDIuNSAxOTcuNSAzMTUuNSAyMTAuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoRWFzZSBvZiB1c2luZyB0aGUgc2ltdWxhdGVkIGNsb2NrIFwwNTUgMSkKPj4KZW5kb2JqCjg2IDAgb2JqCjw8Ci9GVCAvQnRuCi9GZiAzMjc2OAovS2lkcyBbIDg1IDAgUiA4NyAwIFIgODggMCBSIDg5IDAgUiA5MCAwIFIgOTEgMCBSIF0KL1QgKHJhdGluZ1wxMzc3KQovVFUgKEVhc2Ugb2YgdXNpbmcgdGhlIHNpbXVsYXRlZCBjbG9jaykKPj4KZW5kb2JqCjg3IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMiAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzIgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8yIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgODYgMCBSCi9SZWN0IFsgMzUwLjUgMTk3LjUgMzYzLjUgMjEwLjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEVhc2Ugb2YgdXNpbmcgdGhlIHNpbXVsYXRlZCBjbG9jayBcMDU1IDIpCj4+CmVuZG9iago4OCAwIG9iago8PAovQVAgPDwKL0QgPDwKLzMgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8zIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMyA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDg2IDAgUgovUmVjdCBbIDM5Ni41IDE5Ny41IDQwOS41IDIxMC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChFYXNlIG9mIHVzaW5nIHRoZSBzaW11bGF0ZWQgY2xvY2sgXDA1NSAzKQo+PgplbmRvYmoKODkgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci80IDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovNCA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzQgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA4NiAwIFIKL1JlY3QgWyA0NDIuNSAxOTcuNSA0NTUuNSAyMTAuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoRWFzZSBvZiB1c2luZyB0aGUgc2ltdWxhdGVkIGNsb2NrIFwwNTUgNCkKPj4KZW5kb2JqCjkwIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovNSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzUgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci81IDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgODYgMCBSCi9SZWN0IFsgNDkwLjUgMTk3LjUgNTAzLjUgMjEwLjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKEVhc2Ugb2YgdXNpbmcgdGhlIHNpbXVsYXRlZCBjbG9jayBcMDU1IDUpCj4+CmVuZG9iago5MSAwIG9iago8PAovQVAgPDwKL0QgPDwKL05BIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovTkEgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci9OQSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDg2IDAgUgovUmVjdCBbIDU0My41IDE5Ny41IDU1Ni41IDIxMC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChFYXNlIG9mIHVzaW5nIHRoZSBzaW11bGF0ZWQgY2xvY2sgXDA1NSBOQSkKPj4KZW5kb2JqCjkyIDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovMSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzEgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci8xIDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgOTMgMCBSCi9SZWN0IFsgMzAyLjUgMTcxLjUgMzE1LjUgMTg0LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKE92ZXJhbGwgdXNlZnVsbmVzcyB0byBhIGNhcmUgdGVhbSBcMDU1IDEpCj4+CmVuZG9iago5MyAwIG9iago8PAovRlQgL0J0bgovRmYgMzI3NjgKL0tpZHMgWyA5MiAwIFIgOTQgMCBSIDk1IDAgUiA5NiAwIFIgOTcgMCBSIDk4IDAgUiBdCi9UIChyYXRpbmdcMTM3OCkKL1RVIChPdmVyYWxsIHVzZWZ1bG5lc3MgdG8gYSBjYXJlIHRlYW0pCj4+CmVuZG9iago5NCAwIG9iago8PAovQVAgPDwKL0QgPDwKLzIgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci8yIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovMiA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDkzIDAgUgovUmVjdCBbIDM1MC41IDE3MS41IDM2My41IDE4NC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChPdmVyYWxsIHVzZWZ1bG5lc3MgdG8gYSBjYXJlIHRlYW0gXDA1NSAyKQo+PgplbmRvYmoKOTUgMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci8zIDM4IDAgUgovT2ZmIDM5IDAgUgo+PgovTiA8PAovMyA0MCAwIFIKL09mZiA0MSAwIFIKPj4KL1IgPDwKLzMgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA5MyAwIFIKL1JlY3QgWyAzOTYuNSAxNzEuNSA0MDkuNSAxODQuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoT3ZlcmFsbCB1c2VmdWxuZXNzIHRvIGEgY2FyZSB0ZWFtIFwwNTUgMykKPj4KZW5kb2JqCjk2IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovNCAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKLzQgNDAgMCBSCi9PZmYgNDEgMCBSCj4+Ci9SIDw8Ci80IDQyIDAgUgovT2ZmIDQzIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDcgMCBSCi9QYXJlbnQgOTMgMCBSCi9SZWN0IFsgNDQyLjUgMTcxLjUgNDU1LjUgMTg0LjUgXQovU3VidHlwZSAvV2lkZ2V0Ci9UeXBlIC9Bbm5vdAovQ29udGVudHMgKE92ZXJhbGwgdXNlZnVsbmVzcyB0byBhIGNhcmUgdGVhbSBcMDU1IDQpCj4+CmVuZG9iago5NyAwIG9iago8PAovQVAgPDwKL0QgPDwKLzUgMzggMCBSCi9PZmYgMzkgMCBSCj4+Ci9OIDw8Ci81IDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovNSA0MiAwIFIKL09mZiA0MyAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCA3IDAgUgovUGFyZW50IDkzIDAgUgovUmVjdCBbIDQ5MC41IDE3MS41IDUwMy41IDE4NC41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChPdmVyYWxsIHVzZWZ1bG5lc3MgdG8gYSBjYXJlIHRlYW0gXDA1NSA1KQo+PgplbmRvYmoKOTggMCBvYmoKPDwKL0FQIDw8Ci9EIDw8Ci9OQSAzOCAwIFIKL09mZiAzOSAwIFIKPj4KL04gPDwKL05BIDQwIDAgUgovT2ZmIDQxIDAgUgo+PgovUiA8PAovTkEgNDIgMCBSCi9PZmYgNDMgMCBSCj4+Cj4+Ci9BUyAvT2ZmCi9CUyA8PAovUyAvUwovVyAwLjcKPj4KL0YgNAovRlQgL0J0bgovSCAvTgovTUsgPDwKL0JDIFsgMC4yNTQ5MDIgMC4zNDUwOTggMC40MTU2ODYgXQovQkcgWyAxIDEgMSBdCi9DQSAobCkKPj4KL1AgNyAwIFIKL1BhcmVudCA5MyAwIFIKL1JlY3QgWyA1NDMuNSAxNzEuNSA1NTYuNSAxODQuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoT3ZlcmFsbCB1c2VmdWxuZXNzIHRvIGEgY2FyZSB0ZWFtIFwwNTUgTkEpCj4+CmVuZG9iago5OSAwIG9iago8PAovQVAgPDwKL04gMTAwIDAgUgo+PgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9EQSAoXDA1N0hlbHYgMTAgVGYgXDA1NjA3NDUxIFwwNTYxODQzMTQgXDA1NjI3ODQzMSByZykKL0RWICgpCi9GIDQKL0ZUIC9UeAovRmYgODM5MjcwNAovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCj4+Ci9NYXhMZW4gMzM1Ci9QIDcgMCBSCi9SZWN0IFsgNDAgNjkgNTcyIDEzMSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1QgKHN0cmVuZ3RoKQovVFUgKFdoYXQgd29ya2VkIHdlbGxcMDU0IGlmIGFueXRoaW5nXDA3NyBBIGJyaWVmIGV4YW1wbGUgZnJvbSB0aGUgZGVtbyBpcyBoZWxwZnVsXDA1NikKL1R5cGUgL0Fubm90Ci9WICgpCj4+CmVuZG9iagoxMDAgMCBvYmoKPDwKL0JCb3ggWyAwIDAgNTMyIDYyIF0KL0ZpbHRlciBbIC9GbGF0ZURlY29kZSBdCi9Gb3JtVHlwZSAxCi9NYXRyaXggWyAxIDAgMCAxIDAgMCBdCi9SZXNvdXJjZXMgPDwKL1Byb2NTZXQgWyAvUERGIC9UZXh0IF0KL0ZvbnQgPDwKL0hlbHYgMTAxIDAgUgo+Pgo+PgovU3VidHlwZSAvRm9ybQovVHlwZSAvWE9iamVjdAovTGVuZ3RoIDEyMwo+PgpzdHJlYW0KeJwdjTEOQjEMQ/ecwicIadK0zcoX+tMfQEicANiQgAGOT8rgZ1lKbI7qEgMcbTTt6UMsFK87CQRuipbpSjfiZq5RwT1ZNL2r18BpJeGOT9Icf7gVNrSJfH3T7vzFfltATypcMZVVrPCJPLnQI/fm5kpHOmwL/QBG+R7MCmVuZHN0cmVhbQplbmRvYmoKMTAxIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhCi9TdWJ0eXBlIC9UeXBlMQovTmFtZSAvSGVsdgovVHlwZSAvRm9udAovRW5jb2RpbmcgMyAwIFIKPj4KZW5kb2JqCjEwMiAwIG9iago8PAovRmlsdGVyIFsgL0FTQ0lJODVEZWNvZGUgL0ZsYXRlRGVjb2RlIF0KL0xlbmd0aCAxNzAwCj4+CnN0cmVhbQpHYXUwRGdNWWIqJjpPOlNiaT8uYS5PJT1IbmwyRSlkT3JudGchaUdmVEopNnRnIks4cy5UKDMhP2JccyNeKkleMUJkLFFmak9qJUlTMjF1LCRpcUlNTHFCTWZebWQ/Uz5TJiJsanIiYG0wcG9fMm9ELTwwTnRFR1ErbDwvR0FjXkUpOEk8VXJMaVhbWTM3SlNIUVRvbltqK0JQKjglVCJzLTQ3XDhSY3BzSWkxbSpXMUNSKGkpSEZRcGUlXCk7XWZXb1JIT15qdXBbO2ElP0BCUDghVjplS3JtRC89YEAiRWxuJjt0Zk8pZ1FdJ1lKczk1RGFVPG1WNjEjR3RBUzc8TG5XLCFTbU5Ya2tTVW4tZ2pTLEFldEk+VGojVUBoU0EjYG9jcUhfR1FcJFoiczExbmFGMG8rLG1nLVYuc1tXLVtCKE84RWNFXFpSZmErKyhpWXE6TzlpJjJSaG5ML2UnOSRkbmNFbydKRFolK2l1M1ghYDddNC85OVleRSJKX1knOSpsOmY+c2tXTTZDK0pMOyhlTmBRX2NCUS9cViUnJkYwPlFXVjQzZFVhL1Y4Qj5VTC5VLVNsbEEmLC9rL0ZrLG5NJkw2OWIlbUVlXGVZWShdIlo6Tj86M0sualYial0yN1lAME1cTFpzSjFmQmxLOSxSPVxPRl4zPXBeRFE0MzEmXzwhYEJuXl06K00hTFUoXSMtKGlHRClSWF5yNVZdOzQmPlRvOiVjKHM9dENaL2JOVDE4OTctcSxRbilhcWpPUiE4NTJHOTdVPkVdWyg+MXMqNis8YDUoRDhYOzc/TGI6b0R1QFZCKiNyM0dDSVVvbDsrVFxeNk8rN2tWSUlXXjZBT24nXzROWXBCZUIvT3NYSzxsXm5DW2VfPnFJb1UyM2woYE0/cnA0SiQ5bz4pXz82TDlbZW1LR2opP0JFWXEwLjI2NihJbT9PRUVqW1MvZilvPi9oaiM/VHBqQUpVI0pGSSZLKUUmcT9MTkppTDg6aTs8SW5pYl5mQFllaDUwT1U1ZVFLKztyNDooMSRDOmI/QTstOEM7TGQnUyRNQzwmLW5vUkVgaDJmVStEKHAiYFt1bDM7Iy5ldCE8NWtRMEFJTjsxZkkvdSpORFddTTUwK2NNKG1Jc2gkMTE3YiJhYFJoUjhqOCRvLmZ1JT1BKGYnQmFFZjBBK3BDcDkxSzQ3LS4jPXVyNz9LI2xQODprbUJeMUFebSgoXSUwZGpRJUBMQ0xbRE5tIVw/N20qRidFJURSVWs7czVyRU5RI1NvXzwjcShUaCVGX0ksMS5FLzAlRTJtNWEzTUtHQ0AkX3RQSywlN3RgRkhuZERUV2dkX1VFUTwzKSUtYzRIZTZKRks4M1hBKVIjQTpJazJRPzoqKUtYb1pkPlozOSMwNio4IkthRShqaiVxRWQtIU4hPiUyRmBATzxndCdIODtqcGFUQXImSSIibDVcZ0FJaWxFcUlKImBQImY6XkVrLUdNNy8iLkQqWWppVVg/VHAnTkFEanJHYzdtXmA8aVQuRygqVkFuLzRJakddRi46ayk/TUpZMTA8ZjVLMjI9Z0ZvRnVac1NVbmElTDZWYmkuWFVGJkxoaSpea1JLZHFTYScwcUhxdW9xOGcpY3V1S3JGTEUvbElJbVopaCVKbjwsUmM7ZFU6N1NqI1tEK001PzFuJikrSW87UEJMSW9uaS9xWkZYX1onXzM1Ji1uO1xYYkEzbUpdLj5jSGNRLE1XNVFJZEBabEpwckY3X0csYkhbLUhHTFUkSTpoP08pdEZobl80IzEoYVcnZk1lMltzXjxITVxfakxNbW1oSDxkKz1IOFE/NS8oOXUjNlkpXSMkOzxNUCRwIkBpdU8uRiNiYHMjMzRpKj8lX00wUHJNWWEubihgXyJTQVoyc2NyOz9FYnJtUEEmUCNHaFZoR0lnI0hcSW1IKDNoV0JiUVYva3EnISUvbUAwIzFiYzBsNF9KdFwkcVMydC9iP3RRTWpEJVosT2MqVUFwck1sdGJqXUZELVtTJmpPOC1aO0tMLjxKJl0rUmU9MTswcT5yISQiRCtiTEhpcXRJRD4qXVZIRUgtbipNU1hNJFZCQG0kLlhYKjJrR11rVSIkWT1DKmxSJkNDW05gK2JXZXQ5NGlJRCdZSVE0UiQsL2UqImtZSFBzTUszMy1NI0IzJF9ETkQmKTxSLDIuWVUiOl0nLEhsWkkhYl5DOSVpNWxdJlE4JCdUODpbcC01JCo6dWlXcSUnVkZeYEV+PgplbmRzdHJlYW0KZW5kb2JqCjEwMyAwIG9iago8PAovQ291bnQgMgovS2lkcyBbIDcgMCBSIDEwNCAwIFIgXQovVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjEwNCAwIG9iago8PAovQW5ub3RzIFsgMTA1IDAgUiAxMDggMCBSIDExMSAwIFIgMTE0IDAgUiAxMTYgMCBSIDExNyAwIFIgMTE4IDAgUiAxMTkgMCBSIDEyMiAwIFIgMTMwIDAgUiBdCi9Db250ZW50cyAxMjUgMCBSCi9NZWRpYUJveCBbIDAgMCA2MTIgNzkyIF0KL1BhcmVudCAxMDMgMCBSCi9SZXNvdXJjZXMgPDwKL0ZvbnQgMTI2IDAgUgovUHJvY1NldCBbIC9QREYgL1RleHQgL0ltYWdlQiAvSW1hZ2VDIC9JbWFnZUkgXQo+PgovUm90YXRlIDAKL1RyYW5zIDw8Cj4+Ci9UeXBlIC9QYWdlCj4+CmVuZG9iagoxMDUgMCBvYmoKPDwKL0FQIDw8Ci9OIDEwNiAwIFIKPj4KL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovREEgKFwwNTdIZWx2IDEwIFRmIFwwNTYwNzQ1MSBcMDU2MTg0MzE0IFwwNTYyNzg0MzEgcmcpCi9EViAoKQovRiA0Ci9GVCAvVHgKL0ZmIDgzOTI3MDQKL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQo+PgovTWF4TGVuIDMzNQovUCAxMDQgMCBSCi9SZWN0IFsgNDAgNTkxIDU3MiA2NTMgXQovU3VidHlwZSAvV2lkZ2V0Ci9UIChwcmlvcml0eSkKL1RVIChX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dW90ZSBmZWVkYmFjayBhYm91dCB0aGlzIHByb2plY3QgXDA1NSBuYW1lZCkKPj4KZW5kb2JqCjExNSAwIG9iago8PAovRlQgL0J0bgovRmYgMzI3NjgKL0tpZHMgWyAxMTQgMCBSIDExNiAwIFIgMTE3IDAgUiBdCi9UIChwZXJtaXNzaW9uKQovVFUgKFBlcm1pc3Npb24gdG8gcXVvdGUgZmVlZGJhY2sgYWJvdXQgdGhpcyBwcm9qZWN0KQo+PgplbmRvYmoKMTE2IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovT2ZmIDM5IDAgUgovYW5vbnltb3VzIDM4IDAgUgo+PgovTiA8PAovT2ZmIDQxIDAgUgovYW5vbnltb3VzIDQwIDAgUgo+PgovUiA8PAovT2ZmIDQzIDAgUgovYW5vbnltb3VzIDQyIDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ggL04KL01LIDw8Ci9CQyBbIDAuMjU0OTAyIDAuMzQ1MDk4IDAuNDE1Njg2IF0KL0JHIFsgMSAxIDEgXQovQ0EgKGwpCj4+Ci9QIDEwNCAwIFIKL1BhcmVudCAxMTUgMCBSCi9SZWN0IFsgNDEuNSAyNzYuNSA1NC41IDI4OS41IF0KL1N1YnR5cGUgL1dpZGdldAovVHlwZSAvQW5ub3QKL0NvbnRlbnRzIChQZXJtaXNzaW9uIHRvIHF1b3RlIGZlZWRiYWNrIGFib3V0IHRoaXMgcHJvamVjdCBcMDU1IGFub255bW91cykKPj4KZW5kb2JqCjExNyAwIG9iago8PAovQVAgPDwKL0QgPDwKL09mZiAzOSAwIFIKL3ByaXZhdGUgMzggMCBSCj4+Ci9OIDw8Ci9PZmYgNDEgMCBSCi9wcml2YXRlIDQwIDAgUgo+PgovUiA8PAovT2ZmIDQzIDAgUgovcHJpdmF0ZSA0MiAwIFIKPj4KPj4KL0FTIC9PZmYKL0JTIDw8Ci9TIC9TCi9XIDAuNwo+PgovRiA0Ci9GVCAvQnRuCi9IIC9OCi9NSyA8PAovQkMgWyAwLjI1NDkwMiAwLjM0NTA5OCAwLjQxNTY4NiBdCi9CRyBbIDEgMSAxIF0KL0NBIChsKQo+PgovUCAxMDQgMCBSCi9QYXJlbnQgMTE1IDAgUgovUmVjdCBbIDQxLjUgMjU0LjUgNTQuNSAyNjcuNSBdCi9TdWJ0eXBlIC9XaWRnZXQKL1R5cGUgL0Fubm90Ci9Db250ZW50cyAoUGVybWlzc2lvbiB0byBxdW90ZSBmZWVkYmFjayBhYm91dCB0aGlzIHByb2plY3QgXDA1NSBwcml2YXRlKQo+PgplbmRvYmoKMTE4IDAgb2JqCjw8Ci9BUCA8PAovRCA8PAovT2ZmIDI0IDAgUgovWWVzIDI1IDAgUgo+PgovTiA8PAovT2ZmIDI2IDAgUgovWWVzIDI3IDAgUgo+PgovUiA8PAovT2ZmIDI4IDAgUgovWWVzIDI5IDAgUgo+Pgo+PgovQVMgL09mZgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9GIDQKL0ZUIC9CdG4KL0ZmIDAKL0ggL04KL01LIDw8Ci9CQyBbIDAuNjM1Mjk0IDAuNzI5NDEyIDAuNzcyNTQ5IF0KL0JHIFsgMC45NDUwOTggMC45Njg2MjcgMC45ODAzOTIgXQovQ0EgKDQpCj4+Ci9QIDEwNCAwIFIKL1JlY3QgWyA0MSAyMTAgNTQgMjIzIF0KL1N1YnR5cGUgL1dpZGdldAovVCAoZm9sbG93dXApCi9UVSAoSSBhbSBvcGVuIHRvIGEgZm9sbG93XDA1NXVwIGNvbnZlcnNhdGlvbiBvciByZXZpZXdpbmcgYW4gdXBkYXRlZCB2ZXJzaW9uXDA1NikKL1R5cGUgL0Fubm90Ci9WIC9PZmYKPj4KZW5kb2JqCjExOSAwIG9iago8PAovQVAgPDwKL04gMTIwIDAgUgo+PgovQlMgPDwKL1MgL1MKL1cgMC43Cj4+Ci9EQSAoXDA1N0hlbHYgMTAgVGYgXDA1NjA3NDUxIFwwNTYxODQzMTQgXDA1NjI3ODQzMSByZykKL0RWICgpCi9GIDQKL0ZUIC9UeAovRmYgODM4ODYwOAovTUsgPDwKL0JDIFsgMC42MzUyOTQgMC43Mjk0MTIgMC43NzI1NDkgXQovQkcgWyAwLjk0NTA5OCAwLjk2ODYyNyAwLjk4MDM5MiBdCj4+Ci9NYXhMZW4gMzUKL1AgMTA0IDAgUgovUmVjdCBbIDQwIDk2IDI0NCAxMjggXQovU3VidHlwZSAvV2lkZ2V0Ci9UICh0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ST4kV2g2IldGPWQzU2wlXFFKSm9HYmVIRyMuT2poK0o1b2QlX1ZtOylxP1tCRSVRJGlEUGMwcU9GMFZXWCpWLEw8cTdTTWExIl91I25PREM9UldxOE9JLytmKkRlRWJPIjtWXGtRJnFeZUJgcjRLb1QwRFcwbW4iJ3ItWFBfLE4mXyc3TVgxZyo/W1g4TVJiZGA9WDY2V1wmSE9gSmJENENfUi8zM0RoKmw9M1JHdE1HPkktRG5sVkghWnNNNG1nWiJPLlZLRCFVWEI6SzNRZSVgKmEqWTxqQSonXkA9ZFN0Zy5fJS5cUSZGdCJlb29bWjtLVSswODhobHFZQlxyakNMXGlBMTM8WGBIQ08mPWc0J1RlUSMpL11Qckc/NEhTPFlMU0koWE9GTmMvLS0kQmVaTm5WJioobFo4K2NZYmQ+QTZIWUM4WSItMXJFJXVgWSY8az1EXD0xWTNgIkRUIWhNJ0E+Y0tPQiY9Qz5qYy1gXkVoWSw8KWBeZFRgOjZ1UC4qclQnIUVfUVZXKStdQDRsWmtRVE5yamU2SSpiSEZKailtV0tgLFxDVChUTiUlXlFNJjcwLV9LblsqVmlDKltbJC0rYlZoVk9kPixbPTFKMj05PzhQQDlLJiZlZlxmcT4+PzRtTGkhPyU8dWBCSTs9TlhfUCs8Y1hPLkEqJzpuW2FmaiptV1RVVUZCXFIpPGtUKl4oLEJeZllDJ1lMN0lEVilXN0ImSGs3QVNFZTxLLltCUzpESWEvN2dRP1o8VjtZMEtdSU5MZjgvLFpQOzEzYG0qTVBsJ1JPPm9DM0I3LCowRSpOWkE0MW9DLTlkZTBgSlc/bSJXJl0iXUVUWlYwN2JIKSNITmVlVCFfY1hZcl4kM2pdXUArZEJZaFNVdFJ1RzdHckA+OzFPXFtQMzlhIVpUam1WOSVGNmhHRjEtQ1lNbGshS0tUTD0mKHIjSz9ZOXBPTDdNZmVLajQ/MlouSy5eIkcvIUpEUigiPiZPXydGVypxKkZINmxkK2c4cVltSHQmKS1LMSVFN0I0VnJLMmJjQ1xqRDw8REFRblU9UTVfLCciM0ZFKTswcyxCRVJYclRWYmVZKkJ1JUhzJ3BGZU9RbWpZMkE/QkpbU3JNO00qJCxAQSZiVE5iKi9wLmQpQ3FeN0ZxTj4kPlwoO2pNQFghJHI0KVhPP288cC1yJTdsV2A6UkZmVkRWTGx1bTdqVHBsdTBOOGNrSVNmPS1hb21uM1pkKScpXnFXJ1ozMUszUyIjTTdRVEI0aVMmcSI9RGpJcCInTmROWEEyMyVhMChsYTVOSWlwamcsNjxcNTpwZS9FYmAiV18mTnJgVEA/YkdTNmE5SVQ2cj1aYE1hVUwkMHAuZzdjKVNBRkFvaylqVihEWFpzPURcRm44PmcrXkwyUlNybz5uMyVZcmA4JUhdPkpKQlQ9ayglMHVQOG1ESi0wU18zQFF+PgplbmRzdHJlYW0KZW5kb2JqCjEyNiAwIG9iago8PAovRjEgMTI3IDAgUgovRjIgMTI4IDAgUgo+PgplbmRvYmoKMTI3IDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCi9OYW1lIC9GMQovU3VidHlwZSAvVHlwZTEKL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjEyOCAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYS1Cb2xkCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCi9OYW1lIC9GMgovU3VidHlwZSAvVHlwZTEKL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjEyOSAwIG9iago8PAovQXV0aG9yIChQcmluY2VcMDU1UGV0ZXIgWWFsbGV5KQovQ3JlYXRpb25EYXRlIChEXDA3MjIwMjYxMjE4MjAxNzMxXDA1NTA1XDA0NzAwXDA0NykKL0NyZWF0b3IgKGFub255bW91cykKL0tleXdvcmRzICgpCi9Nb2REYXRlIChEXDA3MjIwMjYxMjE4MjAxNzMxXDA1NTA1XDA0NzAwXDA0NykKL1Byb2R1Y2VyIChSZXBvcnRMYWIgUERGIExpYnJhcnkgXDA1NSBcMDUwb3BlbnNvdXJjZVwwNTEpCi9TdWJqZWN0ICh1bnNwZWNpZmllZCkKL1RpdGxlIChEaXNjaGFyZ2UgRm9sbG93XDA1NXVwIFwxNzQgUmV2aWV3ZXIgZmVlZGJhY2sgXDE3NCB2MFwwNTY2XDA1NjApCi9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKMTMwIDAgb2JqCjw8Ci9GVCAvU2lnCi9UeXBlIC9Bbm5vdAovU3VidHlwZSAvV2lkZ2V0Ci9UIChkaWdpdGFsXDEzN3NpZ25hdHVyZSkKL1RVIChPcHRpb25hbCBjZXJ0aWZpY2F0ZSBzaWduYXR1cmUpCi9SZWN0IFsgMjU4IDc4IDQ0NiAxMjggXQovRiA0Ci9QIDEwNCAwIFIKPj4KZW5kb2JqCnhyZWYKMCAxMzEKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAxMDEgMDAwMDAgbiAKMDAwMDAwMDQ2MyAwMDAwMCBuIAowMDAwMDAxNzg5IDAwMDAwIG4gCjAwMDAwMDE4ODcgMDAwMDAgbiAKMDAwMDAwMjIyMCAwMDAwMCBuIAowMDAwMDAyNTcxIDAwMDAwIG4gCjAwMDAwMDMyMTcgMDAwMDAgbiAKMDAwMDAwMzU2NyAwMDAwMCBuIAowMDAwMDAzOTE4IDAwMDAwIG4gCjAwMDAwMDQwMTcgMDAwMDAgbiAKMDAwMDAwNDM4MyAwMDAwMCBuIAowMDAwMDA0NzM2IDAwMDAwIG4gCjAwMDAwMDQ4MzUgMDAwMDAgbiAKMDAwMDAwNTE5NyAwMDAwMCBuIAowMDAwMDA1NTUwIDAwMDAwIG4gCjAwMDAwMDU2NDkgMDAwMDAgbiAKMDAwMDAwNTk5OSAwMDAwMCBuIAowMDAwMDA2MzUyIDAwMDAwIG4gCjAwMDAwMDY0NTEgMDAwMDAgbiAKMDAwMDAwNjgyOSAwMDAwMCBuIAowMDAwMDA3MTgyIDAwMDAwIG4gCjAwMDAwMDcyODEgMDAwMDAgbiAKMDAwMDAwNzY3MCAwMDAwMCBuIAowMDAwMDA3OTU1IDAwMDAwIG4gCjAwMDAwMDg2MDggMDAwMDAgbiAKMDAwMDAwODg5NCAwMDAwMCBuIAowMDAwMDA5NTQ2IDAwMDAwIG4gCjAwMDAwMDk4MzEgMDAwMDAgbiAKMDAwMDAxMDQ4NCAwMDAwMCBuIAowMDAwMDEwODY3IDAwMDAwIG4gCjAwMDAwMTEyNTIgMDAwMDAgbiAKMDAwMDAxMTYzOCAwMDAwMCBuIAowMDAwMDEyMDI2IDAwMDAwIG4gCjAwMDAwMTI0MTQgMDAwMDAgbiAKMDAwMDAxMjgwNyAwMDAwMCBuIAowMDAwMDEzMTkzIDAwMDAwIG4gCjAwMDAwMTM1NjkgMDAwMDAgbiAKMDAwMDAxMzk5NSAwMDAwMCBuIAowMDAwMDE0MzY0IDAwMDAwIG4gCjAwMDAwMTQ3OTMgMDAwMDAgbiAKMDAwMDAxNTE2MyAwMDAwMCBuIAowMDAwMDE1NTkwIDAwMDAwIG4gCjAwMDAwMTU5NjAgMDAwMDAgbiAKMDAwMDAxNjEwMSAwMDAwMCBuIAowMDAwMDE2NDc3IDAwMDAwIG4gCjAwMDAwMTY4NTMgMDAwMDAgbiAKMDAwMDAxNzIyOSAwMDAwMCBuIAowMDAwMDE3NjA1IDAwMDAwIG4gCjAwMDAwMTc5ODUgMDAwMDAgbiAKMDAwMDAxODM2MiAwMDAwMCBuIAowMDAwMDE4NTA0IDAwMDAwIG4gCjAwMDAwMTg4ODEgMDAwMDAgbiAKMDAwMDAxOTI1OCAwMDAwMCBuIAowMDAwMDE5NjM1IDAwMDAwIG4gCjAwMDAwMjAwMTIgMDAwMDAgbiAKMDAwMDAyMDM5MyAwMDAwMCBuIAowMDAwMDIwNzg0IDAwMDAwIG4gCjAwMDAwMjA5NDAgMDAwMDAgbiAKMDAwMDAyMTMzMSAwMDAwMCBuIAowMDAwMDIxNzIyIDAwMDAwIG4gCjAwMDAwMjIxMTMgMDAwMDAgbiAKMDAwMDAyMjUwNCAwMDAwMCBuIAowMDAwMDIyODk5IDAwMDAwIG4gCjAwMDAwMjMyOTAgMDAwMDAgbiAKMDAwMDAyMzQ0NiAwMDAwMCBuIAowMDAwMDIzODM3IDAwMDAwIG4gCjAwMDAwMjQyMjggMDAwMDAgbiAKMDAwMDAyNDYxOSAwMDAwMCBuIAowMDAwMDI1MDEwIDAwMDAwIG4gCjAwMDAwMjU0MDUgMDAwMDAgbiAKMDAwMDAyNTgwNSAwMDAwMCBuIAowMDAwMDI1OTcwIDAwMDAwIG4gCjAwMDAwMjYzNzAgMDAwMDAgbiAKMDAwMDAyNjc3MCAwMDAwMCBuIAowMDAwMDI3MTcwIDAwMDAwIG4gCjAwMDAwMjc1NzAgMDAwMDAgbiAKMDAwMDAyNzk3NCAwMDAwMCBuIAowMDAwMDI4MzU5IDAwMDAwIG4gCjAwMDAwMjg1MDkgMDAwMDAgbiAKMDAwMDAyODg5NCAwMDAwMCBuIAowMDAwMDI5Mjc5IDAwMDAwIG4gCjAwMDAwMjk2NjQgMDAwMDAgbiAKMDAwMDAzMDA0OSAwMDAwMCBuIAowMDAwMDMwNDM4IDAwMDAwIG4gCjAwMDAwMzA4MjMgMDAwMDAgbiAKMDAwMDAzMDk3MyAwMDAwMCBuIAowMDAwMDMxMzU4IDAwMDAwIG4gCjAwMDAwMzE3NDMgMDAwMDAgbiAKMDAwMDAzMjEyOCAwMDAwMCBuIAowMDAwMDMyNTEzIDAwMDAwIG4gCjAwMDAwMzI5MDIgMDAwMDAgbiAKMDAwMDAzMzI4NyAwMDAwMCBuIAowMDAwMDMzNDM3IDAwMDAwIG4gCjAwMDAwMzM4MjIgMDAwMDAgbiAKMDAwMDAzNDIwNyAwMDAwMCBuIAowMDAwMDM0NTkyIDAwMDAwIG4gCjAwMDAwMzQ5NzcgMDAwMDAgbiAKMDAwMDAzNTM2NiAwMDAwMCBuIAowMDAwMDM1NzgzIDAwMDAwIG4gCjAwMDAwMzYxMzggMDAwMDAgbiAKMDAwMDAzNjIzOCAwMDAwMCBuIAowMDAwMDM4MDMyIDAwMDAwIG4gCjAwMDAwMzgxMDEgMDAwMDAgbiAKMDAwMDAzODM5MCAwMDAwMCBuIAowMDAwMDM4Nzk3IDAwMDAwIG4gCjAwMDAwMzkxNTIgMDAwMDAgbiAKMDAwMDAzOTI1MiAwMDAwMCBuIAowMDAwMDM5Njg5IDAwMDAwIG4gCjAwMDAwNDAwNDQgMDAwMDAgbiAKMDAwMDA0MDE0NCAwMDAwMCBuIAowMDAwMDQwNTgzIDAwMDAwIG4gCjAwMDAwNDA5MzggMDAwMDAgbiAKMDAwMDA0MTAzOCAwMDAwMCBuIAowMDAwMDQxNDU1IDAwMDAwIG4gCjAwMDAwNDE2MDEgMDAwMDAgbiAKMDAwMDA0MjAzNCAwMDAwMCBuIAowMDAwMDQyNDU5IDAwMDAwIG4gCjAwMDAwNDI5MDcgMDAwMDAgbiAKMDAwMDA0MzI3MCAwMDAwMCBuIAowMDAwMDQzNjI1IDAwMDAwIG4gCjAwMDAwNDM3MjUgMDAwMDAgbiAKMDAwMDA0NDA5OSAwMDAwMCBuIAowMDAwMDQ0NDU0IDAwMDAwIG4gCjAwMDAwNDQ1NTQgMDAwMDAgbiAKMDAwMDA0NjEyMCAwMDAwMCBuIAowMDAwMDQ2MTY3IDAwMDAwIG4gCjAwMDAwNDYyNzYgMDAwMDAgbiAKMDAwMDA0NjM5MCAwMDAwMCBuIAowMDAwMDQ2NzQ5IDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgMTMxCi9Sb290IDEgMCBSCi9JbmZvIDEyOSAwIFIKL0lEIFsgPGUzZmNjZDI5ZmEwYzJlODhmODI1YTZkM2IyM2E2ZWEzPiA8ZTNmY2NkMjlmYTBjMmU4OGY4MjVhNmQzYjIzYTZlYTM+IF0KPj4Kc3RhcnR4cmVmCjQ2OTE1CiUlRU9GCg=="><i data-icon="download"></i> Feedback form (PDF)</a>
+      </div>
+    </div>
+    <dialog id="quick-guide" aria-labelledby="guide-title">
+      <form method="dialog"><button class="guide-close" aria-label="Close guide">×</button></form>
+      <span class="eyebrow">Fictional cases only</span>
+      <h2 id="guide-title">Try a discharge in five minutes</h2>
+      <ol>
+        <li>Under <b>New discharge</b>, choose <b>Try an example → High-risk patient</b>. Review the reasons and add the case to your follow-up list.</li>
+        <li>Check the case ID. Press <b>+1 day</b> to reach the deadline. Assign a coordinator and log <b>Not reached</b>. Advance another day and log <b>Reached</b>.</li>
+        <li>Open the <b>Referral checklist</b>. Verify the documents, send the referral, confirm receipt and close it. These steps only update the simulation.</li>
+        <li>Press <b>+30 days</b>. Check the ID again and enter a fictional outcome. Visit <b>Model &amp; results</b> to compare attempts with successful contact.</li>
+        <li>Download the <b>Feedback form (PDF)</b> above. Save your answers and reply privately to the person who invited you.</li>
+      </ol>
+      <p class="hint">Scroll to the top for the guide and PDF. Reset restores the examples. No information is submitted automatically.</p>
+      <button class="btn primary block" id="start-example" type="button">Load high-risk example</button>
+    </dialog>
+    <header class="topbar" id="topbar">
+      <div class="topbar-row">
+        <div class="title-wrap">
+          <button type="button" class="back" id="back" hidden><i data-icon="back"></i> Back</button>
+          <h1 id="page-title" tabindex="-1">New discharge</h1>
+          <p id="page-sub">Answer eight questions to see readmission risk.</p>
+        </div>
+        <div class="clock-wrap" id="clock-controls" hidden>
+          <div class="clock" aria-label="Simulated time">
+            <i data-icon="clock"></i>
+            <span class="clock-label">Simulated time</span>
+            <strong id="clock"></strong>
+            <button class="pill-btn" id="advance" type="button">+1 day</button>
+            <button class="pill-btn" id="advance-month" type="button">+30 days</button>
+            <button class="pill-btn" id="reset" type="button">Reset</button>
+            <button class="help-btn" id="clock-help" type="button" aria-expanded="false" aria-controls="clock-tip" aria-label="What is simulated time?">?</button>
+          </div>
+          <div class="clock-tip" id="clock-tip" role="note" hidden>
+            <strong>Simulated time</strong>
+            <p>A pretend clock for testing. Real deadlines take days, so you can skip ahead instead.</p>
+            <ul>
+              <li><b>+1 day</b> moves ahead 24 hours. A case is due at its target time and overdue afterward until reached.</li>
+              <li><b>+30 days</b> unlocks outcome entry for current cases.</li>
+              <li><b>Reset</b> returns to Dec 3 with the original cases.</li>
+            </ul>
+            <p class="muted">It never changes anyone's risk level.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card toolbar" id="assess-toolbar">
+        <div class="progress-wrap">
+          <span id="progress-text" class="progress-text">0 of 8 answered</span>
+          <span class="progress" aria-hidden="true"><span id="progress-fill"></span></span>
+          <span class="mini-risk" id="mini-risk" hidden></span>
+          <button id="jump-result" type="button" hidden>View</button>
+        </div>
+        <div class="toolbar-actions">
+          <label class="visually-hidden" for="sample-select">Fill with an example</label>
+          <select id="sample-select" class="select-sm">
+            <option value="">Try an example…</option>
+            <option value="high">High-risk patient</option>
+            <option value="moderate">Moderate-risk patient (dementia)</option>
+            <option value="low">Low-risk patient</option>
+          </select>
+          <button class="ghost-btn" type="reset" form="assessment-form"><i data-icon="reset"></i> Clear</button>
+        </div>
+      </div>
+    </header>
+    <div class="toast" id="feedback" role="status" aria-live="polite"></div>
+    <main class="content" id="content">
+      <!-- NEW DISCHARGE -->
+      <section id="assess" role="tabpanel" aria-labelledby="tab-assess" class="assess-grid">
+        <form id="assessment-form" class="stack" novalidate>
+          <div class="card">
+            <header class="card-h"><span class="step">1</span><div><h2>Patient</h2><p>Basic details</p></div></header>
+            <div class="grid2">
+              <div class="field">
+                <label for="f-age">Age</label>
+                <div class="input-suffix"><input id="f-age" name="age" type="number" inputmode="numeric" min="18" max="120" step="1" required placeholder="e.g. 78"><span>years</span></div>
+              </div>
+              <div class="field">
+                <label for="f-stay">Days in hospital</label>
+                <div class="input-suffix"><input id="f-stay" name="stay" type="number" inputmode="decimal" min="0" max="365" step="0.5" required placeholder="e.g. 3"><span>days</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="coverage-label">Insurance</span>
+              <div class="seg full" role="radiogroup" aria-labelledby="coverage-label">
+                <label><input type="radio" name="coverage" value="medicare" required><span>Medicare</span></label>
+                <label><input type="radio" name="coverage" value="medicaid"><span>Medicaid</span></label>
+                <label><input type="radio" name="coverage" value="dual"><span>Both</span></label>
+                <label><input type="radio" name="coverage" value="other"><span>Other / none</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <header class="card-h"><span class="step">2</span><div><h2>Health history</h2><p>Past stays and conditions</p></div></header>
+            <div class="field">
+              <span class="label" id="prior-label">Hospital stay in the past 12 months?</span>
+              <div class="seg yn" role="radiogroup" aria-labelledby="prior-label">
+                <label><input type="radio" name="prior" value="yes" required><span>Yes</span></label>
+                <label><input type="radio" name="prior" value="no"><span>No</span></label>
+              </div>
+            </div>
+            <fieldset class="field conditions" id="conditions-field">
+              <legend class="label">Conditions on the problem list</legend>
+              <p class="hint">Select all that apply. Conditions that aren't listed don't change the score.</p>
+              <div class="tiles" id="conditions-common"></div>
+              <div class="tiles tiles-end">
+                <label class="tile none"><input type="checkbox" id="no-conditions"><span class="box"><i data-icon="check"></i></span><span>None of these</span></label>
+                <label class="tile none"><input type="checkbox" name="conditions" value="other"><span class="box"><i data-icon="check"></i></span><span>Other condition not listed</span></label>
+              </div>
+              <details id="more-conditions" class="more">
+                <summary><i data-icon="chevron"></i> More conditions</summary>
+                <div class="tiles" id="conditions-more"></div>
+              </details>
+            </fieldset>
+          </div>
+          <div class="card">
+            <header class="card-h"><span class="step">3</span><div><h2>Discharge plan</h2><p>Where they're going and what's set up</p></div></header>
+            <div class="field">
+              <span class="label" id="dest-label">Going to</span>
+              <div class="seg wrap" role="radiogroup" aria-labelledby="dest-label">
+                <label><input type="radio" name="destination" value="Home" required><span>Home</span></label>
+                <label><input type="radio" name="destination" value="Home with HHA"><span>Home with home health</span></label>
+                <label><input type="radio" name="destination" value="SNF"><span>SNF</span></label>
+                <label><input type="radio" name="destination" value="Rehab Facility"><span>Rehab</span></label>
+                <label><input type="radio" name="destination" value="Hospice"><span>Hospice</span></label>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <span class="label" id="followup-label">Follow-up appointment booked?</span>
+                <div class="seg yn" role="radiogroup" aria-labelledby="followup-label">
+                  <label><input type="radio" name="followup" value="yes" required><span>Yes</span></label>
+                  <label><input type="radio" name="followup" value="no"><span>No</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label" id="social-label">Any social concerns?</span>
+                <div class="seg yn" role="radiogroup" aria-labelledby="social-label" aria-describedby="social-hint">
+                  <label><input type="radio" name="social" value="yes" required><span>Yes</span></label>
+                  <label><input type="radio" name="social" value="no"><span>No</span></label>
+                </div>
+              </div>
+            </div>
+            <p class="hint" id="social-hint">Social concerns: transportation, food, housing, paying for medicines, or no one to help at home.</p>
+          </div>
+          <details class="card coded" id="coded">
+            <summary><i data-icon="chevron"></i> Have coded scores? Enter them instead</summary>
+            <div class="grid2">
+              <div class="field">
+                <label for="f-comorbidity">Elixhauser score</label>
+                <input id="f-comorbidity" name="comorbidity" type="number" inputmode="numeric" min="-19" max="89" step="1">
+              </div>
+              <div class="field">
+                <label for="f-svi">SVI (0–1)</label>
+                <input id="f-svi" name="svi" type="number" inputmode="decimal" min="0" max="1" step="0.01">
+              </div>
+            </div>
+            <p class="hint">These replace the conditions and social concerns questions. Dementia, if ticked, is kept.</p>
+          </details>
+        </form>
+        <aside class="card result" id="result" tabindex="-1" aria-label="Readmission risk" data-risk="">
+          <div id="assessment-placeholder" class="placeholder">
+            <div class="ring" id="ring"><span id="ring-text">0/8</span></div>
+            <h2 id="result-title">Readmission risk</h2>
+            <p>Appears once all eight questions are answered.</p>
+            <p class="missing" id="missing-list"></p>
+          </div>
+          <div id="result-body" hidden>
+            <div class="hero">
+              <span class="eyebrow">Simulated readmission risk</span>
+              <p class="level"><span class="dot" aria-hidden="true"></span><span id="band"></span></p>
+              <p class="hero-sub" id="band-sub"></p>
+              <div class="meter" id="meter" aria-hidden="true">
+                <span data-band="low">Low</span><span data-band="moderate">Moderate</span><span data-band="high">High</span>
+              </div>
+            </div>
+            <div class="result-section">
+              <h3>Main reasons</h3>
+              <ul class="reasons" id="drivers"></ul>
+            </div>
+            <div class="result-section">
+              <h3>Suggested steps for this demo</h3>
+              <ul class="steps" id="next-steps"></ul>
+            </div>
+            <form id="queue-form" class="add">
+              <h3>Add to follow-up list</h3>
+              <div class="field">
+                <label for="q-gap">Reason for follow-up</label>
+                <select id="q-gap" name="gap" required>
+                  <option value="">Select a reason</option>
+                  <option>Book follow-up appointment</option>
+                  <option>Confirm follow-up appointment</option>
+                  <option>Review medications</option>
+                  <option>Post-discharge check-in call</option>
+                  <option>Complete handoff to care team</option>
+                </select>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="q-hours">Outreach target</label>
+                  <select id="q-hours" name="hours">
+                    <option value="24">24 hours</option>
+                    <option value="48" selected>48 hours</option>
+                    <option value="72">72 hours</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="q-owner">Assign to</label>
+                  <select id="q-owner" name="owner">
+                    <option value="">Assign later</option>
+                    <option>Coordinator A</option>
+                    <option>Coordinator B</option>
+                    <option>Coordinator C</option>
+                  </select>
+                </div>
+              </div>
+              <p id="target-note" class="hint"></p>
+              <label class="ref-choice"><input id="q-referral" type="checkbox" name="referral"> Start a referral checklist</label>
+              <button class="btn primary block" type="button" id="add-case">Add to follow-up list <i data-icon="arrow-right"></i></button>
+              <p class="hint center">The case moves to your follow-up list.</p>
+            </form>
+          </div>
+        </aside>
+      </section>
+      <!-- FOLLOW-UP LIST -->
+      <section id="queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="stats" id="metrics"></div>
+        <div class="queue-grid">
+          <div class="card list-card">
+            <div class="list-head">
+              <div><h2>Patients</h2><p class="muted small" id="list-count"></p></div>
+              <div class="list-tools">
+                <label class="visually-hidden" for="case-sort">Sort</label>
+                <select id="case-sort" class="select-sm">
+                  <option value="due">Due first</option>
+                  <option value="risk">Highest risk</option>
+                </select>
+              </div>
+            </div>
+            <div class="filters" role="group" aria-label="Filter" id="case-filter">
+              <button type="button" class="filter" data-filter="open" aria-pressed="true">Needs contact</button>
+              <button type="button" class="filter" data-filter="late" aria-pressed="false">Overdue</button>
+              <button type="button" class="filter" data-filter="reached" aria-pressed="false">Reached</button>
+              <button type="button" class="filter" data-filter="referrals" aria-pressed="false">Open referrals</button>
+              <button type="button" class="filter" data-filter="all" aria-pressed="false">All</button>
+            </div>
+            <ul class="cases" id="case-list"></ul>
+          </div>
+          <div class="card detail" id="case-detail" aria-label="Selected case"></div>
+        </div>
+      </section>
+      <!-- MODEL & RESULTS -->
+      <section id="review" hidden>
+        <div class="review-grid">
+          <div class="card">
+            <header class="card-h"><span class="step icon"><i data-icon="chart"></i></span><div><h2>Session results</h2><p>Outcomes unlock 30 days after discharge (+30 days)</p></div></header>
+            <div class="mini-stats" id="session-tiles"></div>
+            <div class="kv" id="observed-metrics"></div>
+            <div class="btn-row">
+              <button type="button" id="export" class="btn secondary"><i data-icon="download"></i> Export session</button>
+              <label class="btn secondary" for="import"><i data-icon="upload"></i> Import session</label>
+              <input type="file" id="import" accept="application/json,.json" class="visually-hidden">
+            </div>
+            <p class="hint">An export saves all fictional cases and notes on this device. Nothing is sent. Import replaces this session.</p>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <header class="card-h"><span class="step icon"><i data-icon="target"></i></span><div><h2>Model performance</h2><p id="model-source">Logistic regression</p></div></header>
+              <div class="kv" id="training-metrics"></div>
+            </div>
+            <div class="card">
+              <header class="card-h"><span class="step icon"><i data-icon="info"></i></span><div><h2>About this demo</h2><p>Read before sharing</p></div></header>
+              <ul class="notes">
+                <li>Trained on synthetic data. Real-world accuracy is unknown.</li>
+                <li>Risk levels: High is 60% or more, Moderate 35% to below 60%, Low under 35%. These are demo cut-offs.</li>
+                <li>Checked conditions become an Elixhauser score (van Walraven weights). Above 5 counts as high. "Other condition not listed" adds 0 points.</li>
+                <li id="dementia-note"></li>
+                <li>"Social concerns" stands in for a high Social Vulnerability Index. This substitute is not validated.</li>
+                <li>Simulated time lets testers skip ahead to see deadlines and 30-day outcomes. It never changes risk levels.</li>
+                <li>Reasons show associations in the data, not causes.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer class="foot">Prince-Peter Yalley · Discharge Follow-up · v0.6.0</footer>
+    </main>
+  </div>
+</div>
+<script id="model-data" type="application/json">{"model_id": "synthetic-logistic-v2", "source": "synthetic_readmissions.csv", "features": ["prior_admission", "dual_eligible", "high_comorbidity", "home_without_hha", "no_followup", "short_stay", "age_over_75", "high_svi", "snf_or_rehab"], "means": [0.4025, 0.3775, 0.4525, 0.215, 0.4075, 0.0825, 0.42, 0.52, 0.405], "scales": [0.49040162112293223, 0.4847615393159807, 0.4977386362339189, 0.41082234603292955, 0.49136926033279554, 0.2751249716038156, 0.49355850717012245, 0.49959983987187234, 0.4908920451586057], "weights": [0.7787972270621213, 0.388101789687371, 0.2329068187222541, 0.37222613893964657, 0.36245131989987894, 0.20379692755918521, 0.21545774755302297, 0.31722411555026175, -0.1014330410299746], "intercept": -1.390520273551983, "metrics": {"training_rows": 400, "holdout_rows": 100, "holdout_events": 24, "roc_auc": 0.8089, "average_precision": 0.5686, "brier": 0.1438, "baseline_brier": 0.1824, "cv_roc_auc_mean": 0.7597, "cv_roc_auc_sd": 0.0387}}</script>
+<script>
+const Workflow = (() => {
+  "use strict";
+  const day = 86400000;
+  const hour = 3600000;
+  // Elixhauser conditions with van Walraven (2009) point weights.
+  // Diabetes, hypertension and other zero-weight conditions are omitted because they do not change the score.
+  const CONDITIONS = {
+    chf: { label: "Heart failure", points: 7, common: true },
+    arrhythmia: { label: "Irregular heartbeat (e.g. AFib)", points: 5, common: true },
+    lung: { label: "COPD or other chronic lung disease", points: 3, common: true },
+    kidney: { label: "Chronic kidney disease or kidney failure", points: 5, common: true },
+    paralysis: { label: "Paralysis (e.g. after stroke)", points: 7, common: true },
+    neuro: { label: "Parkinson's, seizures, MS or similar", points: 6, common: true },
+    weight_loss: { label: "Weight loss or malnutrition", points: 6, common: true },
+    cancer_spread: { label: "Cancer that has spread", points: 12, common: true },
+    cancer: { label: "Cancer, not spread", points: 4, common: true },
+    liver: { label: "Liver disease or cirrhosis", points: 11 },
+    lymphoma: { label: "Lymphoma", points: 9 },
+    pulm_circ: { label: "Pulmonary hypertension or clot in the lung", points: 4 },
+    fluid: { label: "Dehydration, low sodium or other electrolyte problem", points: 5 },
+    clotting: { label: "Bleeding or clotting disorder", points: 3 },
+    pvd: { label: "Peripheral vascular disease", points: 2 },
+    valve: { label: "Heart valve disease", points: -1 },
+    obesity: { label: "Obesity", points: -4 },
+    anemia_loss: { label: "Anemia from blood loss", points: -2 },
+    anemia_def: { label: "Iron or vitamin deficiency anemia", points: -2 },
+    drugs: { label: "Drug use disorder", points: -7 },
+    depression: { label: "Depression", points: -3 },
+  };
+  // "dementia" and "other" can also appear in the conditions list. Neither has Elixhauser points.
+  function elixhauser(conditions = []) {
+    const set = new Set(conditions);
+    if (set.has("cancer_spread")) set.delete("cancer"); // a non-metastatic tumour is not counted alongside metastatic cancer
+    return [...set].reduce((total, key) => total + (CONDITIONS[key]?.points ?? 0), 0);
+  }
+  // Coded numbers (from coding or the archived dataset) take priority over the plain-language answers.
+  const comorbidityScore = input => typeof input.comorbidity === "number" ? input.comorbidity : elixhauser(input.conditions);
+  const usesCodedSvi = input => typeof input.svi === "number";
+  const isDual = input => input.coverage === "dual" || input.dual === "yes";
+  const hasDementia = input => input.dementia === true || input.dementia === "yes"
+    || (Array.isArray(input.conditions) && input.conditions.includes("dementia"));
+  const featureMap = {
+    prior_admission: input => input.prior === "yes",
+    dual_eligible: isDual,
+    high_comorbidity: input => comorbidityScore(input) > 5,
+    home_without_hha: input => input.destination === "Home",
+    no_followup: input => input.followup === "no",
+    short_stay: input => input.stay < 2,
+    age_over_75: input => input.age > 75,
+    // Social concerns stand in for SVI > 0.5 when no SVI is entered. This proxy is not validated.
+    high_svi: input => usesCodedSvi(input) ? input.svi > 0.5 : input.social === "yes",
+    snf_or_rehab: input => ["SNF", "Rehab Facility"].includes(input.destination),
+    // Only used when the model was trained on data with a Dementia column.
+    dementia: hasDementia,
+  };
+  const modelUses = (model, name) => model.features.includes(name);
+  // Demo cut-offs, not clinical thresholds.
+  const BANDS = { moderate: 35, high: 60 };
+  const bandFor = score => score >= BANDS.high ? "High" : score >= BANDS.moderate ? "Moderate" : "Low";
+  function assessment(model, input) {
+    const indicators = model.features.map(name => {
+      if (!featureMap[name]) throw new Error(`model.json uses an unknown feature: ${name}`);
+      return Number(featureMap[name](input));
+    });
+    const contributions = indicators.map((value, index) =>
+      ((value - model.means[index]) / model.scales[index]) * model.weights[index]);
+    const logOdds = contributions.reduce((total, value) => total + value, model.intercept);
+    const score = 100 / (1 + Math.exp(-logOdds));
+    return { score, band: bandFor(score), indicators, contributions };
+  }
+  const suggestedHours = band => ({ High: 24, Moderate: 48, Low: 72 })[band] ?? 48;
+  function status(item) {
+    if (item.events.some(event => event.type === "reached")) return "Reached";
+    return item.events.length ? "Attempted" : "Pending";
+  }
+  function firstOutreach(item) {
+    return item.events[0]?.when ?? null;
+  }
+  function reachedAt(item) {
+    return item.events.find(event => event.type === "reached")?.when ?? null;
+  }
+  function isOverdue(item, now) {
+    return item.due < now && reachedAt(item) === null;
+  }
+  function queueMeasures(cases, now) {
+    const closed = cases.filter(item => item.due <= now);
+    const byDeadline = (when, due) => when !== null && when <= due;
+    return {
+      awaiting: cases.filter(item => reachedAt(item) === null).length,
+      overdue: cases.filter(item => isOverdue(item, now)).length,
+      reached: cases.filter(item => reachedAt(item) !== null).length,
+      onTime: closed.filter(item => byDeadline(firstOutreach(item), item.due)).length,
+      reachedOnTime: closed.filter(item => byDeadline(reachedAt(item), item.due)).length,
+      closed: closed.length,
+    };
+  }
+  // One optional referral per discharge. Its lifecycle is independent of phone contact.
+  const SERVICES = ["Primary care", "Home health", "Social work", "Rehabilitation"];
+  const REFERRAL_STEPS = [
+    "Referral reason and destination verified",
+    "Discharge summary attached",
+    "Medication list attached",
+    "Referral sent",
+    "Receiving team confirmed receipt",
+    "Follow-up arranged and referral closed",
+  ];
+  function newReferral(item, now) {
+    return { service: SERVICES[0], owner: item.owner, started: now, due: now + 2 * day, steps: [] };
+  }
+  function referralStatus(r) {
+    if (!r) return "";
+    if (r.steps.length === REFERRAL_STEPS.length) return "Closed";
+    if (!r.owner) return "Assign owner";
+    return ["Missing information", "Missing information", "Missing information",
+      "Ready to send", "Awaiting receipt", "Ready to close"][r.steps.length];
+  }
+  function referralOpen(item) {
+    return !!item.referral && referralStatus(item.referral) !== "Closed";
+  }
+  function setReferralStep(r, index, checked, now) {
+    if (!r || !r.owner || index < 0 || index >= REFERRAL_STEPS.length ||
+        !Number.isInteger(index) || now < (r.steps.at(-1)?.when ?? r.started)) return false;
+    if (checked && index === r.steps.length) r.steps.push({ when: now, owner: r.owner });
+    else if (!checked && index === r.steps.length - 1) r.steps.pop();
+    else return false;
+    return true;
+  }
+  function earliestOutcome(item) {
+    return item.discharge + 30 * day;
+  }
+  function eligibleOutcome(item, now) {
+    return now >= earliestOutcome(item);
+  }
+  const METHODS = ["Phone", "Text message", "Home visit", "Video visit"];
+  function addOutreach(item, type, now, details = {}) {
+    if (!item.owner || reachedAt(item) !== null || now < item.discharge) return false;
+    if (type !== "attempt" && type !== "reached") return false;
+    const method = METHODS.includes(details.method) ? details.method : "Phone";
+    const note = String(details.note ?? "").trim().slice(0, 280);
+    item.events.push({ type, when: now, owner: item.owner, method, note });
+    return true;
+  }
+  return {
+    SERVICES, REFERRAL_STEPS, newReferral, referralStatus, referralOpen, setReferralStep,
+    day, hour, CONDITIONS, METHODS, BANDS, elixhauser, comorbidityScore, usesCodedSvi, hasDementia, modelUses, bandFor,
+    assessment, suggestedHours, status, firstOutreach, reachedAt, isOverdue, queueMeasures, earliestOutcome, eligibleOutcome, addOutreach,
+  };
+})();
+if (typeof module !== "undefined") module.exports = Workflow;
+(() => {
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const model = JSON.parse(byId("model-data").textContent);
+  const form = byId("assessment-form");
+  const queueForm = byId("queue-form");
+  const owners = ["Coordinator A", "Coordinator B", "Coordinator C"];
+  const QUESTIONS = ["age", "stay", "coverage", "prior", "conditions", "social", "destination", "followup"];
+  const NAMES = {
+    age: "age", stay: "days in hospital", coverage: "insurance", prior: "past hospital stay", conditions: "conditions",
+    social: "social concerns", destination: "going to", followup: "follow-up appointment", comorbidity: "Elixhauser score", svi: "SVI",
+  };
+  const COVERAGE = { medicare: "Medicare", medicaid: "Medicaid", dual: "Medicare + Medicaid", other: "Other / none" };
+  const DESTINATION = { Home: "Home", "Home with HHA": "Home with home health", SNF: "SNF", "Rehab Facility": "Rehab", Hospice: "Hospice" };
+  const STATUS = { Pending: "Not contacted", Attempted: "Tried, not reached", Reached: "Reached" };
+  const METHOD_LABEL = { Phone: "Phone", "Text message": "Text", "Home visit": "Visit", "Video visit": "Video" };
+  const PAGES = {
+    assess: { title: "New discharge", sub: "Answer eight questions to see readmission risk." },
+    queue: { title: "Follow-up list", sub: "Reach patients after discharge and track each contact." },
+    review: { title: "Model & results", sub: "For supervisors, quality staff and anyone evaluating this demo." },
+  };
+  const DEMENTIA_IN_SCORE = Workflow.modelUses(model, "dementia");
+  const start = Date.UTC(2026, 11, 3, 15);
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const examples = {
+    high: { age: 78, stay: 1, coverage: "dual", prior: "yes", conditions: ["chf", "kidney"], social: "yes", destination: "Home", followup: "no" },
+    moderate: { age: 79, stay: 3, coverage: "medicare", prior: "yes", conditions: ["chf", "dementia"], social: "no", destination: "SNF", followup: "no" },
+    low: { age: 58, stay: 4, coverage: "medicare", prior: "no", conditions: ["lung"], social: "no", destination: "Home with HHA", followup: "yes" },
+  };
+  const reasons = {
+    prior_admission: () => "Hospital stay in the past year",
+    dual_eligible: () => "Has both Medicare and Medicaid",
+    high_comorbidity: () => "Serious chronic conditions",
+    home_without_hha: () => "Going home without home health",
+    no_followup: () => "No follow-up appointment yet",
+    short_stay: () => "Short stay (under 2 days)",
+    age_over_75: () => "Over 75",
+    high_svi: input => Workflow.usesCodedSvi(input) ? "High community vulnerability (SVI)" : "Social concerns at home",
+    snf_or_rehab: () => "Going to SNF or rehab",
+    dementia: () => "Dementia or memory problems",
+  };
+  const actions = {
+    no_followup: "Book a follow-up visit before the patient leaves.",
+    prior_admission: "Ask what led to the last hospital stay and review warning signs.",
+    home_without_hha: "Check whether home health or caregiver help is needed.",
+    high_comorbidity: "Reconcile medications.",
+    high_svi: "Refer to social work.",
+    dual_eligible: "Check Medicaid benefits such as transport and home care.",
+    age_over_75: "Confirm a caregiver or contact person.",
+    short_stay: "Confirm the patient understood the discharge instructions.",
+  };
+  const DEMENTIA_STEPS = [
+    "Check whether a caregiver is available and authorized to participate.",
+    "Confirm who manages medications at home.",
+  ];
+  /* ---------- Icons ---------- */
+  const PATHS = {
+    cross: '<path d="M12 5v14M5 12h14"/>',
+    "plus-circle": '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
+    chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+    reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+    check: '<path d="M20 6L9 17l-5-5"/>',
+    chevron: '<path d="M9 6l6 6-6 6"/>',
+    "arrow-right": '<path d="M5 12h14M13 5l7 7-7 7"/>',
+    "arrow-up": '<path d="M7 17L17 7M8 7h9v9"/>',
+    "square-check": '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/>',
+    phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+    inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    upload: '<path d="M12 15V3M7 8l5-5 5 5M5 21h14"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    flag: '<path d="M4 21V4h13l-2 4 2 4H4"/>',
+    heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+  };
+  const icon = name => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${PATHS[name] ?? ""}</svg>`;
+  document.querySelectorAll("[data-icon]").forEach(el => { el.outerHTML = icon(el.dataset.icon); });
+  let state, pending, selectedId, dirty = false, customHours = false, customReason = false, filter = "open", lastPage = "assess";
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const date = v => v === null || v === undefined ? "—" : fmt.format(v);
+  const span = ms => { const h = Math.round(Math.abs(ms) / Workflow.hour); return h < 48 ? h + " h" : Math.round(h / 24) + " days"; };
+  const ratio = (n, d) => d ? `${n} of ${d} <span class="muted">· ${Math.round(100 * n / d)}%</span>` : "—";
+  const riskChip = band => `<span class="chip risk-${band.toLowerCase()}">${band} risk</span>`;
+  const dementiaChip = input => Workflow.hasDementia(input) ? `<span class="chip flag">Dementia</span>` : "";
+  let toastTimer;
+  function say(message, warn = false) {
+    const el = byId("feedback");
+    el.innerHTML = `${icon(warn ? "alert" : "check")}<span>${esc(message)}</span>`;
+    el.classList.toggle("warn", warn);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3500);
+  }
+  // Two-step confirm that works where browser dialogs are blocked (SharePoint/Teams previews).
+  function armed(button, label, original) {
+    if (button.dataset.armed === "1") return true;
+    button.dataset.armed = "1";
+    button.classList.add("armed");
+    const keep = button.innerHTML;
+    button.innerHTML = label;
+    setTimeout(() => { if (button.isConnected && button.dataset.armed === "1") { button.dataset.armed = ""; button.classList.remove("armed"); button.innerHTML = original ?? keep; } }, 4000);
+    return false;
+  }
+  /* ---------- Fixed header ---------- */
+  const topbar = byId("topbar");
+  // Visible header height: the faded strip (negative bottom margin) doesn't count.
+  const setHeadHeight = () => {
+    const fade = parseFloat(getComputedStyle(topbar).marginBottom) || 0;
+    document.documentElement.style.setProperty("--head-h", Math.round(topbar.offsetHeight + fade) + "px");
+    document.documentElement.style.setProperty("--fade-h", Math.round(-fade) + "px");
+  };
+  // Two thresholds so the header can't flicker between sizes near the top of the page.
+  const onScroll = () => {
+    const isCondensed = topbar.classList.contains("condensed");
+    // Pages that barely scroll stay full size, so shrinking can't bounce them back to the top.
+    const room = document.documentElement.scrollHeight - window.innerHeight;
+    const condensed = room > 120 && (isCondensed ? window.scrollY > 4 : window.scrollY > 24);
+    if (topbar.classList.contains("condensed") !== condensed) { topbar.classList.toggle("condensed", condensed); setHeadHeight(); }
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  if ("ResizeObserver" in window) new ResizeObserver(setHeadHeight).observe(topbar);
+  window.addEventListener("resize", setHeadHeight);
+  /* ---------- Simulated-time help ---------- */
+  const helpBtn = byId("clock-help");
+  const tip = byId("clock-tip");
+  const setTip = open => { tip.hidden = !open; helpBtn.setAttribute("aria-expanded", String(open)); };
+  helpBtn.addEventListener("click", e => { e.stopPropagation(); setTip(tip.hidden); });
+  document.addEventListener("click", e => { if (!tip.hidden && !tip.contains(e.target)) setTip(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !tip.hidden) { setTip(false); helpBtn.focus(); } });
+  /* ---------- Conditions ---------- */
+  const tile = ([key, c]) => `<label class="tile"><input type="checkbox" name="conditions" value="${key}"><span class="box">${icon("check")}</span><span>${esc(c.label)}</span></label>`;
+  const dementiaTile = `<label class="tile flag"><input type="checkbox" name="conditions" value="dementia" id="dementia"><span class="box">${icon("check")}</span>`
+    + `<span>Dementia or memory problems<small>${DEMENTIA_IN_SCORE ? "Part of the score" : "Adds caregiver steps"}</small></span></label>`;
+  const entries = Object.entries(Workflow.CONDITIONS);
+  byId("conditions-common").innerHTML = dementiaTile + entries.filter(([, c]) => c.common).map(tile).join("");
+  byId("conditions-more").innerHTML = entries.filter(([, c]) => !c.common).map(tile).join("");
+  const conditionInputs = () => [...form.querySelectorAll("input[name=conditions]")];
+  const noConditions = byId("no-conditions");
+  const dementiaInput = byId("dementia");
+  /* ---------- New discharge ---------- */
+  function readForm() {
+    const data = new FormData(form);
+    const values = {};
+    const missing = [];
+    const invalid = [];
+    for (const name of ["age", "stay", "comorbidity", "svi"]) {
+      const el = form.elements[name];
+      const bad = el.value !== "" && !el.checkValidity();
+      el.setAttribute("aria-invalid", String(bad));
+      if (bad) invalid.push(name);
+      else if (el.value !== "") values[name] = Number(el.value);
+    }
+    for (const name of ["coverage", "prior", "social", "destination", "followup"]) {
+      if (data.get(name)) values[name] = data.get(name);
+    }
+    values.conditions = data.getAll("conditions");
+    values.dementia = dementiaInput.checked ? "yes" : "no";
+    const codedComorbidity = typeof values.comorbidity === "number";
+    const codedSvi = typeof values.svi === "number";
+    const scoredConditions = values.conditions.filter(c => c !== "dementia");
+    for (const q of QUESTIONS) {
+      if (q === "conditions") { if (!codedComorbidity && !values.conditions.length && !noConditions.checked) missing.push(q); }
+      else if (q === "social") { if (!codedSvi && !values.social) missing.push(q); }
+      else if (values[q] === undefined && !invalid.includes(q)) missing.push(q);
+    }
+    if (codedComorbidity) delete values.conditions;
+    else values.conditions = scoredConditions;
+    if (codedSvi) delete values.social;
+    return { values, missing, invalid, codedComorbidity, codedSvi };
+  }
+  function update() {
+    const { values, missing, invalid, codedComorbidity, codedSvi } = readForm();
+    // A coded Elixhauser score replaces the checklist, but dementia stays available.
+    conditionInputs().forEach(el => { el.disabled = codedComorbidity && el !== dementiaInput; });
+    noConditions.disabled = codedComorbidity;
+    form.querySelectorAll("input[name=social]").forEach(el => { el.disabled = codedSvi; });
+    const total = QUESTIONS.length;
+    const answered = total - missing.length - invalid.filter(n => QUESTIONS.includes(n)).length;
+    const complete = !missing.length && !invalid.length;
+    byId("progress-text").textContent = complete ? "All 8 answered" : `${answered} of ${total} answered`;
+    byId("progress-fill").style.width = `${100 * answered / total}%`;
+    byId("progress-fill").parentElement.classList.toggle("done", complete);
+    byId("ring").style.setProperty("--p", answered / total);
+    byId("ring-text").textContent = `${answered}/${total}`;
+    const mini = byId("mini-risk");
+    byId("jump-result").hidden = !complete;
+    if (!complete) {
+      pending = null;
+      mini.hidden = true;
+      byId("result").dataset.risk = "";
+      byId("result-body").hidden = true;
+      byId("assessment-placeholder").hidden = false;
+      const parts = [];
+      if (invalid.length) parts.push("Check " + invalid.map(n => NAMES[n]).join(", ") + ".");
+      if (missing.length && answered) parts.push("Still needed: " + missing.map(n => NAMES[n]).join(", ") + ".");
+      byId("missing-list").textContent = parts.join(" ");
+      return;
+    }
+    show(values);
+  }
+  function show(input) {
+    const a = Workflow.assessment(model, input);
+    pending = { input, assessment: a };
+    const band = a.band.toLowerCase();
+    const hours = Workflow.suggestedHours(a.band);
+    const dementia = Workflow.hasDementia(input);
+    const mini = byId("mini-risk");
+    mini.textContent = `${a.band} risk`;
+    mini.className = `mini-risk ${band}`;
+    mini.hidden = false;
+    byId("result").dataset.risk = band;
+    byId("band").textContent = a.band;
+    byId("band-sub").textContent = `Suggested outreach within ${hours} hours of discharge`;
+    byId("meter").querySelectorAll("span").forEach(s => s.classList.toggle("on", s.dataset.band === band));
+    const active = model.features.map((name, i) => ({ name, on: a.indicators[i], c: a.contributions[i] }))
+      .filter(d => d.on && d.c > 0.04).sort((x, y) => y.c - x.c);
+    let reasonHtml = active.slice(0, 3).map(d => `<li>${icon("arrow-up")}<span>${esc(reasons[d.name](input))}</span></li>`).join("");
+    if (dementia && !DEMENTIA_IN_SCORE) {
+      reasonHtml += `<li class="info">${icon("info")}<span>Dementia noted<small>Not part of the score yet. It adds caregiver steps below.</small></span></li>`;
+    }
+    byId("drivers").innerHTML = reasonHtml || `<li class="none">${icon("check")}<span>No leading factors to display for this example</span></li>`;
+    const steps = [];
+    if (input.destination === "Hospice") steps.push("Check with the hospice team before routine follow-up.");
+    if (dementia) steps.push(...DEMENTIA_STEPS);
+    active.forEach(d => { if (actions[d.name] && steps.length < 2 && !steps.includes(actions[d.name])) steps.push(actions[d.name]); });
+    const shown = steps.slice(0, 3);
+    if (input.destination !== "Hospice") shown.push("Confirm how the patient prefers to be contacted.");
+    byId("next-steps").innerHTML = shown.map(s => `<li>${icon("square-check")}<span>${esc(s)}</span></li>`).join("");
+    if (!customHours) queueForm.elements.hours.value = String(hours);
+    if (!customReason) {
+      queueForm.elements.gap.value = input.followup === "no" ? "Book follow-up appointment"
+        : Workflow.comorbidityScore(input) > 5 ? "Review medications" : "Post-discharge check-in call";
+    }
+    updateTarget();
+    byId("assessment-placeholder").hidden = true;
+    byId("result-body").hidden = false;
+  }
+  function updateTarget() {
+    if (!pending) return;
+    const suggested = Workflow.suggestedHours(pending.assessment.band);
+    const chosen = Number(queueForm.elements.hours.value);
+    byId("target-note").textContent = chosen === suggested ? "Using the suggested outreach target." :
+      "Custom target of " + chosen + " hours. Suggested target is " + suggested + " hours.";
+  }
+  function afterReset() {
+    queueForm.reset();
+    customHours = customReason = false;
+    byId("sample-select").value = "";
+    byId("more-conditions").open = false;
+    byId("coded").open = false;
+    form.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+    update();
+    byId("missing-list").textContent = "";
+  }
+  function clearForm() { form.reset(); afterReset(); }
+  byId("guide-open").addEventListener("click", () => byId("quick-guide").showModal());
+  byId("start-example").addEventListener("click", () => {
+    byId("quick-guide").close();
+    showPage("assess");
+    loadExample("high");
+    byId("sample-select").focus({preventScroll:true});
+  });
+  function loadExample(key) {
+    const ex = examples[key];
+    if (!ex) { clearForm(); return; }
+    form.reset();
+    afterReset();
+    queueForm.elements.referral.checked = key === "high";
+    for (const [name, value] of Object.entries(ex)) {
+      if (name === "conditions") conditionInputs().forEach(el => { el.checked = value.includes(el.value); });
+      else form.elements[name].value = value;
+    }
+    noConditions.checked = !ex.conditions.length;
+    customHours = customReason = false;
+    byId("sample-select").value = key;
+    byId("result").scrollTop = 0;
+    update();
+  }
+  /* ---------- State ---------- */
+  function seed(id, hoursAgo, input, gap, owner, event) {
+    const discharge = start - hoursAgo * Workflow.hour;
+    const assessment = Workflow.assessment(model,input);
+    return {
+      id, discharge, input, gap, owner, due: discharge + Workflow.suggestedHours(assessment.band) * Workflow.hour, outcome: null,
+      assessment,
+      events: event ? [{ type: event, when: discharge + 14 * Workflow.hour, owner, method: "Phone", note: "" }] : [],
+    };
+  }
+  function reset() {
+    byId("case-detail").replaceChildren();
+    state = {
+      now: start, nextId: 104,
+      cases: [
+        seed("CT-101", 52, { ...examples.high, dementia: "no" }, "Book follow-up appointment", "", null),
+        seed("CT-102", 26, { ...examples.moderate, dementia: "yes" },
+          "Complete handoff to care team", owners[0], "attempt"),
+        seed("CT-103", 80, { ...examples.low, dementia: "no" }, "Post-discharge check-in call", owners[1], "reached"),
+      ],
+    };
+    const [first, second, third] = state.cases;
+    first.referral = Workflow.newReferral(first, first.discharge);
+    second.referral = Workflow.newReferral(second, second.discharge);
+    second.referral.service = "Rehabilitation";
+    third.referral = Workflow.newReferral(third, third.discharge);
+    for (let i=0; i<4; i++) Workflow.setReferralStep(third.referral,i,true,third.discharge + (15+i)*Workflow.hour);
+    byId("case-sort").value = "due";
+    selectedId = "CT-101";
+    filter = "open";
+    clearForm();
+    dirty = false;
+    render();
+  }
+  /* ---------- Navigation ---------- */
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  function showPage(page, focus = true) {
+    for (const id of Object.keys(PAGES)) byId(id).hidden = id !== page;
+    if (page !== "review") lastPage = page;
+    tabs.forEach(tab => {
+      const on = tab.dataset.page === page;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    byId("open-review").setAttribute("aria-current", page === "review" ? "page" : "false");
+    byId("page-title").textContent = PAGES[page].title;
+    byId("page-sub").textContent = PAGES[page].sub;
+    byId("back").hidden = page !== "review";
+    byId("assess-toolbar").hidden = page !== "assess";
+    byId("clock-controls").hidden = page === "assess";
+    setTip(false);
+    if (focus) { window.scrollTo(0, 0); byId("page-title").focus({ preventScroll: true }); }
+    onScroll();
+    setHeadHeight();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => showPage(tab.dataset.page));
+    tab.addEventListener("keydown", e => {
+      const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      next.focus();
+      showPage(next.dataset.page, false);
+    });
+  });
+  /* ---------- Follow-up list ---------- */
+  function dueInfo(item) {
+    if (Workflow.status(item) === "Reached") return { text: Workflow.reachedAt(item) <= item.due ? "On time" : "Reached late", cls: "" };
+    const diff = item.due - state.now;
+    if (diff === 0) return { text: "Due now", cls: "soon" };
+    if (diff < 0) return { text: `Overdue by ${span(diff)}`, cls: "late" };
+    return { text: `Due in ${span(diff)}`, cls: diff <= 6 * Workflow.hour ? "soon" : "" };
+  }
+  function statusChip(item) {
+    if (Workflow.isOverdue(item, state.now)) return `<span class="chip st-overdue">Overdue</span>`;
+    const s = Workflow.status(item);
+    return `<span class="chip st-${s.toLowerCase()}">${STATUS[s]}</span>`;
+  }
+  function visible() {
+    const match = {
+      all: () => true,
+      open: i => Workflow.status(i) !== "Reached",
+      referrals: Workflow.referralOpen,
+      late: i => Workflow.isOverdue(i, state.now),
+      reached: i => Workflow.status(i) === "Reached",
+    }[filter];
+    const sort = byId("case-sort").value;
+    return state.cases.filter(match).sort((a, b) => sort === "risk" ? b.assessment.score - a.assessment.score : a.due - b.due);
+  }
+  function renderStats() {
+    const m = Workflow.queueMeasures(state.cases, state.now);
+    const tiles = [
+      ["To contact", m.awaiting, "users", "blue"],
+      ["Overdue", m.overdue, "alert", m.overdue ? "red" : "grey"],
+      ["Reached", m.reached, "check", "green"],
+      ["First attempt on time", m.closed ? Math.round(100 * m.onTime / m.closed) + "%" : "—", "clock", "violet"],
+      ["Reached on time", m.closed ? Math.round(100 * m.reachedOnTime / m.closed) + "%" : "—", "check", "green"],
+      ["Open referrals", state.cases.filter(Workflow.referralOpen).length, "list", "blue"],
+    ];
+    byId("metrics").innerHTML = tiles.map(([label, value, ic, tone]) =>
+      `<div class="card stat tone-${tone}"><span class="stat-ic">${icon(ic)}</span><div><strong>${value}</strong><span>${label}</span></div></div>`).join("");
+  }
+  function renderList() {
+    document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.filter === filter)));
+    const rows = visible();
+    const previous = byId("detail-title")?.textContent;
+    const selected = rows.find(i => i.id === selectedId) ?? rows[0];
+    selectedId = selected?.id;
+    byId("list-count").textContent = `${rows.length} ${rows.length === 1 ? "patient" : "patients"}`;
+    byId("case-list").innerHTML = rows.map(item => {
+      const band = item.assessment.band;
+      const due = dueInfo(item);
+      return `<li><button type="button" class="case" data-case="${esc(item.id)}" aria-current="${item === selected}">
+        <span class="case-bar ${band.toLowerCase()}" aria-hidden="true"></span>
+        <span class="case-main">
+          <span class="case-top"><strong>${esc(item.id)}</strong>${riskChip(band)}${dementiaChip(item.input)}</span>
+          <span class="case-reason">${esc(item.gap)}</span>
+          ${item.referral ? `<span class="case-ref">Referral · ${Workflow.referralStatus(item.referral)}${Workflow.referralOpen(item) && item.referral.due < state.now ? " · Overdue" : ""}</span>` : ""}
+          <span class="case-owner">${icon("user")}${esc(item.owner || "Unassigned")}</span>
+        </span>
+        <span class="case-side">${statusChip(item)}<span class="due ${due.cls}">${icon("clock")}${esc(due.text)}</span></span>
+      </button></li>`;
+    }).join("") || `<li class="empty">${icon("inbox")}<strong>No patients here</strong><span>Try another filter, or add a new discharge.</span></li>`;
+    if (previous !== selectedId) byId("case-detail").scrollTop = 0;
+    renderCase(selected);
+  }
+  function referralPanel(item) {
+    const r = item.referral;
+    if (!r) return `<button id="start-referral" class="btn secondary" type="button">${icon("plus-circle")} Start referral checklist</button>`;
+    const open = Workflow.referralOpen(item);
+    const late = open && r.due < state.now;
+    const count = r.steps.length;
+    const options = (choices, value) => choices.map(s => `<option ${s === value ? "selected" : ""}>${s}</option>`).join("");
+    return `<section class="ref-panel" aria-labelledby="ref-title">
+      <div class="ref-title"><h3 id="ref-title">Referral checklist <small>${esc(item.id)}</small></h3><strong>${count} / ${Workflow.REFERRAL_STEPS.length}</strong></div>
+      <div class="ref-meter"><span style="width:${100 * count / Workflow.REFERRAL_STEPS.length}%"></span></div>
+      <p class="ref-state ${late ? "late" : ""}" role="status">${Workflow.referralStatus(r)}${open ? (late ? " · Overdue since " : r.due === state.now ? " · Due now · " : " · Due ") + date(r.due) : " · " + date(r.steps.at(-1).when)}</p>
+      <p class="hint">Mark each simulated step in order. No documents or messages are sent.</p>
+      <div class="grid2">
+        <div class="field"><label for="ref-service">Refer to</label><select id="ref-service" ${count ? "disabled" : ""}>${options(Workflow.SERVICES,r.service)}</select></div>
+        <div class="field"><label for="ref-owner">Referral owner</label><select id="ref-owner" ${!open ? "disabled" : ""}><option value="" ${count ? "disabled" : ""}>Unassigned</option>${options(owners,r.owner)}</select></div>
+      </div>
+      <label for="ref-due">Complete within</label>
+      <select id="ref-due" ${count ? "disabled" : ""}>${[1,2,3,7].map(days => `<option value="${days}" ${r.due === r.started + days * Workflow.day ? "selected" : ""}>${days} day${days === 1 ? "" : "s"} from referral start</option>`).join("")}</select>
+      <div class="ref-steps">${Workflow.REFERRAL_STEPS.map((label,i) => {
+        const step = r.steps[i];
+        const enabled = r.owner && (i === count || i === count - 1);
+        return `<label class="ref-item ${step ? "done" : ""}"><input id="ref-step-${i}" type="checkbox" data-step="${i}" ${step ? "checked" : ""} ${enabled ? "" : "disabled"}>
+          <span>${label}${step ? `<small>${step.owner} · ${date(step.when)}</small>` : ""}</span></label>`;
+      }).join("")}</div>
+      <p class="hint">${count ? "To correct an earlier step, uncheck completed steps in reverse order." : r.owner ? "You can change the destination and deadline before the first step." : "Assign an owner to begin."}</p>
+    </section>`;
+  }
+  function bindReferral(item) {
+    const refresh = id => {
+      dirty = true;
+      if (filter === "referrals" && !Workflow.referralOpen(item)) filter = "all";
+      render();
+      byId(id)?.focus({preventScroll:true});
+    };
+    byId("start-referral")?.addEventListener("click", () => {
+      item.referral = Workflow.newReferral(item,state.now);
+      refresh("ref-service");
+      byId("ref-service").scrollIntoView({block:"center"});
+    });
+    const r = item.referral;
+    if (!r) return;
+    for (const field of ["service","owner","due"]) {
+      byId("ref-" + field).addEventListener("change", e => {
+        r[field] = field === "due" ? r.started + Number(e.target.value) * Workflow.day : e.target.value;
+        refresh(e.target.id);
+      });
+    }
+    byId("case-detail").querySelectorAll("[data-step]").forEach(el => el.addEventListener("change", () => {
+      if (Workflow.setReferralStep(r,Number(el.dataset.step),el.checked,state.now)) refresh(el.id);
+      else el.checked = !el.checked;
+    }));
+  }
+  function restoreReferral(c, now) {
+    if (!c.referral) return null;
+    const {started, owner, due, service, steps} = c.referral;
+    if (!Workflow.SERVICES.includes(service) || !["",...owners].includes(owner) ||
+        !Number.isSafeInteger(started) || started < c.discharge || started > now ||
+        !Number.isSafeInteger(due) || ![1,2,3,7].includes((due-started)/Workflow.day) ||
+        !Array.isArray(steps) || steps.length > Workflow.REFERRAL_STEPS.length || (steps.length && !owner)) throw Error("referral");
+    const r = {started, service, due, owner, steps: []};
+    for (const step of steps) {
+      r.owner = step.owner;
+      if (!owners.includes(step.owner) || !Number.isSafeInteger(step.when) || step.when > now ||
+          !Workflow.setReferralStep(r,r.steps.length,true,step.when)) throw Error("referral step");
+    }
+    r.owner = owner;
+    return r;
+  }
+  function renderCase(item) {
+    const box = byId("case-detail");
+    if (!item) {
+      box.innerHTML = `<div class="detail-empty">${icon("inbox")}<p>Select a patient to see details.</p></div>`;
+      return;
+    }
+    const keepDraft = byId("detail-title")?.textContent === item.id && byId("log-note");
+    const draft = keepDraft ? byId("log-note").value : "";
+    const method = keepDraft ? box.querySelector("input[name=log-method]:checked")?.value : null;
+    const status = Workflow.status(item);
+    const reached = status === "Reached";
+    const overdue = Workflow.isOverdue(item, state.now);
+    const dementia = Workflow.hasDementia(item.input);
+    const coverage = COVERAGE[item.input.coverage] ?? (item.input.dual === "yes" ? COVERAGE.dual : "—");
+    const fact = (ic, label, value, cls = "") => `<div class="fact ${cls}">${icon(ic)}<div><span>${label}</span><strong>${esc(value)}</strong></div></div>`;
+    const timeline = [...item.events].reverse().map(e => {
+      const ok = e.type === "reached";
+      const method = (e.method || "Phone").toLowerCase();
+      return `<li class="${ok ? "t-reached" : "t-attempt"}"><span class="t-dot">${icon(ok ? "check" : "phone")}</span>
+        <p class="t-title">${ok ? `Reached by ${esc(method)}` : `Not reached · ${esc(method)}`}</p>
+        <p class="t-meta">${date(e.when)} · ${esc(e.owner)}</p>${e.note ? `<p class="t-note">${esc(e.note)}</p>` : ""}</li>`;
+    }).concat(`<li class="t-added"><span class="t-dot">${icon("flag")}</span><p class="t-title">Added to follow-up list</p><p class="t-meta">${date(item.discharge)}</p></li>`).join("");
+    let log;
+    if (reached) log = `<div class="banner ok">${icon("check")}Patient reached on ${date(Workflow.reachedAt(item))}.</div>`;
+    else if (!item.owner) log = `<div class="banner info">${icon("info")}Assign a coordinator to start logging contact.</div>`;
+    else log = `<div class="log-card">
+        <div class="field"><span class="label" id="method-label">Contact method</span>
+          <div class="seg full methods" role="radiogroup" aria-labelledby="method-label">${Workflow.METHODS.map((m, i) =>
+            `<label><input type="radio" name="log-method" value="${m}" ${i === 0 ? "checked" : ""}><span>${METHOD_LABEL[m]}</span></label>`).join("")}</div></div>
+        <div class="field"><label for="log-note">Note <span class="muted">(optional)</span></label><input id="log-note" type="text" maxlength="280" placeholder="${dementia ? "e.g. Spoke with daughter (caregiver)" : "e.g. Left voicemail"}"></div>
+        <div class="btn-row"><button class="btn" id="attempt" type="button">${icon("phone")} Not reached</button><button class="btn success" id="reached" type="button">${icon("check")} Reached</button></div>
+      </div>`;
+    const outcome = Workflow.eligibleOutcome(item, state.now)
+      ? `<div class="seg full" role="radiogroup" aria-labelledby="outcome-label">
+          <label><input type="radio" name="outcome" value="no" ${item.outcome === "no" ? "checked" : ""}><span>Not readmitted</span></label>
+          <label><input type="radio" name="outcome" value="yes" ${item.outcome === "yes" ? "checked" : ""}><span>Readmitted</span></label></div>`
+      : `<div class="locked">${icon("lock")}<div><strong>Available ${date(Workflow.earliestOutcome(item))}</strong>30 days after discharge</div></div>`;
+    box.innerHTML = `
+      <div class="detail-head">
+        <div><span class="eyebrow">Patient case</span><h2 tabindex="-1" id="detail-title">${esc(item.id)}</h2><p>${esc(item.gap)}</p></div>
+        <div class="detail-chips">${riskChip(item.assessment.band)}${dementiaChip(item.input)}${statusChip(item)}</div>
+      </div>
+      <div class="facts">
+        ${fact("clock", "Outreach target", date(item.due), overdue ? "late" : "")}
+        ${fact("calendar", "Discharged", date(item.discharge))}
+        ${fact("user", "Patient", `${item.input.age} yrs · ${coverage}`)}
+        ${fact("home", "Going to", DESTINATION[item.input.destination] ?? item.input.destination)}
+      </div>
+      ${dementia ? `<div class="banner flag">${icon("heart")}Dementia or memory problems. Check permission and availability before including a caregiver.</div>` : ""}
+      <div class="field"><label for="case-owner">Assigned to</label>
+        <select id="case-owner" ><option value="">Unassigned</option>${owners.map(o => `<option ${item.owner === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>
+      ${log}
+      ${status === "Attempted" ? `<p class="retry">Not reached. Try again${item.due <= state.now ? " now" : " by " + date(item.due)} or ask the coordinator to review the case.</p>` : ""}
+      ${referralPanel(item)}
+      <h3 class="section-h">Outreach history</h3><ol class="timeline">${timeline}</ol>
+      <h3 class="section-h" id="outcome-label">30-day outcome for ${esc(item.id)}</h3>${outcome}
+      <div class="detail-foot"><button type="button" class="danger-link" id="remove-case">${icon("trash")} Remove from list</button></div>`;
+    if (byId("log-note")) {
+      byId("log-note").value = draft;
+      for (const option of box.querySelectorAll("input[name=log-method]")) if (option.value === method) option.checked = true;
+    }
+    bindReferral(item);
+    byId("case-owner").disabled = reached;
+    byId("case-owner").addEventListener("change", e => {
+      item.owner = e.target.value;
+      if (item.referral && !item.referral.owner && !item.referral.steps.length) item.referral.owner = item.owner;
+      dirty = true;
+      render();
+      byId("case-owner").focus();
+      say(item.owner ? `${item.id} assigned to ${item.owner}` : `${item.id} unassigned`);
+    });
+    const record = type => {
+      const method = box.querySelector("input[name=log-method]:checked")?.value;
+      if (!Workflow.addOutreach(item, type, state.now, { method, note: byId("log-note").value })) return;
+      byId("log-note").value = "";
+      if (type === "reached" && ["open","late"].includes(filter)) filter = "reached";
+      dirty = true;
+      render();
+      (byId("case-list").querySelector(`[data-case="${item.id}"]`) ? byId("detail-title") : byId("page-title")).focus({ preventScroll: true });
+      say(type === "reached" ? `${item.id} marked as reached` : `${item.id}: contact attempt logged`);
+    };
+    byId("attempt")?.addEventListener("click", () => record("attempt"));
+    byId("reached")?.addEventListener("click", () => record("reached"));
+    box.querySelectorAll("input[name=outcome]").forEach(r => r.addEventListener("change", () => {
+      item.outcome = r.value;
+      dirty = true;
+      renderReview();
+      say(`${item.id}: outcome saved`);
+    }));
+    const remove = byId("remove-case");
+    remove.addEventListener("click", () => {
+      if (!armed(remove, `${icon("trash")} Click again to remove`)) return;
+      state.cases = state.cases.filter(c => c !== item);
+      dirty = true;
+      render();
+      say(`${item.id} removed`);
+    });
+  }
+  /* ---------- Model & results ---------- */
+  function renderReview() {
+    const closed = state.cases.filter(i => Workflow.eligibleOutcome(i, state.now));
+    const labeled = closed.filter(i => i.outcome !== null);
+    const n = labeled.length;
+    const events = labeled.filter(i => i.outcome === "yes").length;
+    const avg = n ? labeled.reduce((s, i) => s + i.assessment.score, 0) / n : 0;
+    const brier = n ? labeled.reduce((s, i) => s + (i.assessment.score / 100 - Number(i.outcome === "yes")) ** 2, 0) / n : 0;
+    const m = Workflow.queueMeasures(state.cases, state.now);
+    byId("session-tiles").innerHTML = [
+      ["Eligible at 30 days", closed.length], ["Outcomes recorded", n], ["Readmitted", events],
+    ].map(([k, v]) => `<div class="mini"><span>${k}</span><strong>${v}</strong></div>`).join("");
+    byId("observed-metrics").innerHTML = [
+      ["Average predicted risk", "", n ? avg.toFixed(0) + "%" : "—"],
+      ["Brier score", "Lower is better", n ? brier.toFixed(3) : "—"],
+      ["First attempt on time", "Cases whose deadline has arrived", ratio(m.onTime, m.closed)],
+      ["Referrals closed", "", ratio(state.cases.filter(i => i.referral && !Workflow.referralOpen(i)).length, state.cases.filter(i => i.referral).length)],
+      ["Reached on time", "Same cases, successful contact only", ratio(m.reachedOnTime, m.closed)],
+    ].map(([k, s, v]) => `<div class="kv-row"><span>${k}${s ? `<small>${s}</small>` : ""}</span><strong>${v}</strong></div>`).join("");
+  }
+  function render() {
+    byId("clock").textContent = date(state.now);
+    const open = state.cases.filter(i => Workflow.status(i) !== "Reached").length;
+    const overdue = Workflow.queueMeasures(state.cases, state.now).overdue;
+    const openBadge = byId("nav-open");
+    openBadge.innerHTML = `${open}<span class="visually-hidden"> to contact</span>`;
+    openBadge.title = `${open} to contact`;
+    openBadge.hidden = !open;
+    const lateBadge = byId("nav-overdue");
+    lateBadge.innerHTML = `${overdue}<span class="lbl"> overdue</span>`;
+    lateBadge.title = `${overdue} overdue`;
+    lateBadge.hidden = !overdue;
+    // One count on the right: red "N overdue" when anything is late, otherwise how many still need contact.
+    const count = byId("nav-count");
+    count.hidden = !open;
+    count.classList.toggle("late", overdue > 0);
+    count.textContent = overdue ? `${overdue} overdue` : String(open);
+    count.title = `${open} to contact${overdue ? `, ${overdue} overdue` : ""}`;
+    renderStats();
+    renderList();
+    renderReview();
+  }
+  /* ---------- Export / import ---------- */
+  function exportSession() {
+    const data = { synthetic: true, app_version: "0.6.0", model_id: model.model_id, exported_at: new Date().toISOString(), ...state };
+    const href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = "discharge-followup-demo-session.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    dirty = false;
+    say("Session exported");
+  }
+  function importSession(file) {
+    file.text().then(text => {
+      const data = JSON.parse(text);
+      if (!data?.synthetic || !Array.isArray(data.cases) || !Number.isSafeInteger(data.now) ||
+          data.now < start || data.now > start + 36500 * Workflow.day) throw Error("shape");
+      const ids = new Set();
+      const cases = data.cases.map(c => {
+        if (!c.input || !/^CT-\d{3,8}$/.test(c.id) || ids.has(c.id) || !Number.isSafeInteger(c.discharge) ||
+            c.discharge < start - 36500 * Workflow.day || c.discharge > data.now ||
+            ![24,48,72].includes((c.due-c.discharge)/Workflow.hour) || !Number.isSafeInteger(c.due) ||
+            !Array.isArray(c.events) || c.events.some(e => !e || !Number.isSafeInteger(e.when) ||
+              e.when < c.discharge || e.when > data.now || !Workflow.METHODS.includes(e.method || "Phone") ||
+              !owners.includes(e.owner) || !["attempt","reached"].includes(e.type))) throw Error("case");
+        ids.add(c.id);
+        return {
+          referral: restoreReferral(c, data.now), id: String(c.id), discharge: c.discharge, due: c.due, input: c.input, gap: String(c.gap ?? ""),
+          owner: owners.includes(c.owner) ? c.owner : "", outcome: c.outcome === "yes" || c.outcome === "no" ? c.outcome : null,
+          events: Array.isArray(c.events) ? c.events.filter(e => e && (e.type === "attempt" || e.type === "reached") && typeof e.when === "number") : [],
+          assessment: Workflow.assessment(model, c.input),
+        };
+      });
+      const nextId = cases.reduce((n,c) => Math.max(n,Number(c.id.slice(3))+1),101);
+      state = { now: data.now, nextId: Number.isSafeInteger(data.nextId) ? Math.max(data.nextId,nextId) : nextId, cases };
+      byId("case-detail").replaceChildren();
+      selectedId = cases[0]?.id;
+      filter = "all";
+      dirty = false;
+      render();
+      say(`Imported ${cases.length} cases${data.model_id !== model.model_id ? " · Rescored with the current model" : ""}`);
+    }).catch(() => say("That file isn't a session export from this demo", true));
+  }
+  /* ---------- Events ---------- */
+  form.addEventListener("change", e => {
+    if (e.target.name === "conditions" && e.target.checked) noConditions.checked = false;
+    if (e.target === noConditions && noConditions.checked) conditionInputs().forEach(el => { el.checked = false; });
+    byId("sample-select").value = "";
+    update();
+  });
+  form.addEventListener("input", e => { if (e.target.type === "number") update(); });
+  document.querySelector('button[form="assessment-form"][type="reset"]').addEventListener("click", e => {
+    e.preventDefault();
+    clearForm();
+  });
+  form.addEventListener("submit", e => e.preventDefault());
+  byId("jump-result").addEventListener("click", () => {
+    const result = byId("result");
+    result.focus({preventScroll:true});
+    result.scrollIntoView({block:"start"});
+  });
+  byId("sample-select").addEventListener("change", e => loadExample(e.target.value));
+  queueForm.addEventListener("change", e => {
+    if (e.target.name === "hours") customHours = true;
+    if (e.target.name === "gap") customReason = true;
+    updateTarget();
+  });
+  // Click handler, not form submit: sandboxed previews (SharePoint, Teams, email) block form submission.
+  queueForm.addEventListener("submit", e => e.preventDefault());
+  byId("add-case").addEventListener("click", () => {
+    if (!pending) return;
+    if (!queueForm.elements.gap.value) { queueForm.elements.gap.focus(); say("Choose a reason for follow-up", true); return; }
+    const { gap, hours, owner } = Object.fromEntries(new FormData(queueForm));
+    const id = "CT-" + state.nextId++;
+    state.cases.push({ id, ...pending, discharge: state.now, gap, owner, due: state.now + Number(hours) * Workflow.hour, events: [], outcome: null });
+    dirty = true;
+    if (queueForm.elements.referral.checked) {
+      const item = state.cases.at(-1);
+      item.referral = Workflow.newReferral(item,state.now);
+    }
+    selectedId = id;
+    filter = "open";
+    clearForm();
+    render();
+    showPage("queue");
+    say(`${id} added${owner ? " and assigned to " + owner : ""}`);
+  });
+  byId("case-filter").addEventListener("click", e => {
+    const b = e.target.closest("[data-filter]");
+    if (!b) return;
+    filter = b.dataset.filter;
+    renderList();
+  });
+  byId("case-sort").addEventListener("change", renderList);
+  byId("case-list").addEventListener("click", e => {
+    const row = e.target.closest("[data-case]");
+    if (!row) return;
+    selectedId = row.dataset.case;
+    renderList();
+    if (window.matchMedia("(max-width: 1060px)").matches) {
+      const top = byId("case-detail").getBoundingClientRect().top + window.scrollY - topbar.offsetHeight - 12;
+      window.scrollTo({ top, behavior: "smooth" });
+    }
+    byId("detail-title").focus({ preventScroll: true });
+  });
+  const advance = days => { state.now += days * Workflow.day; dirty = true; render(); say(`Simulated time moved ahead ${days} day${days === 1 ? "" : "s"}`); };
+  byId("advance").addEventListener("click", () => advance(1));
+  byId("advance-month").addEventListener("click", () => advance(30));
+  byId("reset").addEventListener("click", () => {
+    const btn = byId("reset");
+    if (dirty && !armed(btn, "Click again to reset", "Reset")) return;
+    btn.dataset.armed = ""; btn.classList.remove("armed"); btn.textContent = "Reset";
+    reset();
+    say("Demo reset");
+  });
+  byId("open-review").addEventListener("click", () => showPage("review"));
+  byId("back").addEventListener("click", () => showPage(lastPage));
+  byId("export").addEventListener("click", exportSession);
+  byId("import").addEventListener("change", e => { if (e.target.files[0]) importSession(e.target.files[0]); e.target.value = ""; });
+  window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  const mt = model.metrics;
+  const synthetic = model.model_id === "synthetic-logistic-v2";
+  byId("model-source").textContent = `Logistic regression · ${synthetic ? "500 fictional discharges" : `trained on ${model.source ?? "an extract"}`} · ${model.features.length} factors`;
+  byId("dementia-note").textContent = DEMENTIA_IN_SCORE
+    ? "Dementia is part of this model's score (trained on data with a Dementia column)."
+    : "Dementia is recorded and adds caregiver steps, but isn't in the score until the model is retrained on data that includes it.";
+  const outOfFold = !!mt.evaluation;
+  const perf = [
+    ["Records", outOfFold ? "Training / out-of-fold predictions" : "Training / test", `${mt.training_rows} / ${mt.holdout_rows}`],
+    [outOfFold ? "Out-of-fold AUC" : "AUC on test set", "0.5 = chance, 1.0 = perfect", mt.roc_auc.toFixed(2)],
+  ];
+  if (mt.cv_roc_auc_mean !== undefined) perf.push(["AUC, 5-fold cross-validation", "More stable estimate", `${mt.cv_roc_auc_mean.toFixed(2)} ± ${mt.cv_roc_auc_sd.toFixed(2)}`]);
+  perf.push(
+    ["Average precision", `${outOfFold ? "Full sample" : "Test set"} readmission rate is ${Math.round(100 * mt.holdout_events / mt.holdout_rows)}%`, mt.average_precision.toFixed(2)],
+    ["Brier score", `Lower is better. Guessing the average gives ${mt.baseline_brier.toFixed(3)}`, mt.brier.toFixed(3)],
+  );
+  byId("training-metrics").innerHTML = perf.map(([k, s, v]) => `<div class="kv-row"><span>${k}<small>${s}</small></span><strong>${v}</strong></div>`).join("");
+  reset();
+  showPage("assess", false);
+})();
+</script>
+</body>
+</html>

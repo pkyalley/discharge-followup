@@ -1,0 +1,317 @@
+<a class="skip" href="#content">Skip to content</a>
+<div class="app">
+  <aside class="side" aria-label="App navigation">
+    <div class="brand">
+      <span class="logo"><i data-icon="cross"></i></span>
+      <div><strong>Discharge</strong><small>Follow-up</small></div>
+    </div>
+    <nav class="nav" role="tablist" aria-label="Sections" aria-orientation="vertical">
+      <button type="button" class="nav-item" role="tab" id="tab-assess" data-page="assess" aria-controls="assess" aria-selected="true">
+        <i data-icon="plus-circle"></i><span class="nav-label">New discharge</span>
+      </button>
+      <button type="button" class="nav-item" role="tab" id="tab-queue" data-page="queue" aria-controls="queue" aria-selected="false" tabindex="-1">
+        <i data-icon="list"></i><span class="nav-label">Follow-up list</span><span class="nav-count" id="nav-count" hidden></span>
+        <span class="nav-badges"><span class="badge" id="nav-open"></span><span class="badge late" id="nav-overdue" hidden></span></span>
+      </button>
+    </nav>
+    <div class="side-foot">
+      <button type="button" class="nav-item" id="open-review" aria-current="false">
+        <i data-icon="chart"></i><span class="nav-label">Model &amp; results</span>
+      </button>
+      <p class="demo-note"><strong>Demo</strong> · fictional data only.<br>Not for patient care.<span class="by">Prince-Peter Yalley · v0.6.0</span></p>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="reviewer-bar">
+      <div class="demo-disclaimer"><strong>Reviewer demo · Not for patient care</strong> Fictional cases only. Never enter patient information.</div>
+      <div class="reviewer-actions">
+        <button type="button" class="guide-button" id="guide-open"><i data-icon="info"></i> Quick guide</button>
+        <a id="feedback-pdf" class="btn primary" download="Reviewer_Feedback_Form.pdf" href="data:application/pdf;base64,{{FEEDBACK_PDF}}"><i data-icon="download"></i> Feedback form (PDF)</a>
+      </div>
+    </div>
+    <dialog id="quick-guide" aria-labelledby="guide-title">
+      <form method="dialog"><button class="guide-close" aria-label="Close guide">×</button></form>
+      <span class="eyebrow">Fictional cases only</span>
+      <h2 id="guide-title">Try a discharge in five minutes</h2>
+      <ol>
+        <li>Under <b>New discharge</b>, choose <b>Try an example → High-risk patient</b>. Review the reasons and add the case to your follow-up list.</li>
+        <li>Check the case ID. Press <b>+1 day</b> to reach the deadline. Assign a coordinator and log <b>Not reached</b>. Advance another day and log <b>Reached</b>.</li>
+        <li>Open the <b>Referral checklist</b>. Verify the documents, send the referral, confirm receipt and close it. These steps only update the simulation.</li>
+        <li>Press <b>+30 days</b>. Check the ID again and enter a fictional outcome. Visit <b>Model &amp; results</b> to compare attempts with successful contact.</li>
+        <li>Download the <b>Feedback form (PDF)</b> above. Save your answers and reply privately to the person who invited you.</li>
+      </ol>
+      <p class="hint">Scroll to the top for the guide and PDF. Reset restores the examples. No information is submitted automatically.</p>
+      <button class="btn primary block" id="start-example" type="button">Load high-risk example</button>
+    </dialog>
+    <header class="topbar" id="topbar">
+      <div class="topbar-row">
+        <div class="title-wrap">
+          <button type="button" class="back" id="back" hidden><i data-icon="back"></i> Back</button>
+          <h1 id="page-title" tabindex="-1">New discharge</h1>
+          <p id="page-sub">Answer eight questions to see readmission risk.</p>
+        </div>
+        <div class="clock-wrap" id="clock-controls" hidden>
+          <div class="clock" aria-label="Simulated time">
+            <i data-icon="clock"></i>
+            <span class="clock-label">Simulated time</span>
+            <strong id="clock"></strong>
+            <button class="pill-btn" id="advance" type="button">+1 day</button>
+            <button class="pill-btn" id="advance-month" type="button">+30 days</button>
+            <button class="pill-btn" id="reset" type="button">Reset</button>
+            <button class="help-btn" id="clock-help" type="button" aria-expanded="false" aria-controls="clock-tip" aria-label="What is simulated time?">?</button>
+          </div>
+          <div class="clock-tip" id="clock-tip" role="note" hidden>
+            <strong>Simulated time</strong>
+            <p>A pretend clock for testing. Real deadlines take days, so you can skip ahead instead.</p>
+            <ul>
+              <li><b>+1 day</b> moves ahead 24 hours. A case is due at its target time and overdue afterward until reached.</li>
+              <li><b>+30 days</b> unlocks outcome entry for current cases.</li>
+              <li><b>Reset</b> returns to Dec 3 with the original cases.</li>
+            </ul>
+            <p class="muted">It never changes anyone's risk level.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card toolbar" id="assess-toolbar">
+        <div class="progress-wrap">
+          <span id="progress-text" class="progress-text">0 of 8 answered</span>
+          <span class="progress" aria-hidden="true"><span id="progress-fill"></span></span>
+          <span class="mini-risk" id="mini-risk" hidden></span>
+          <button id="jump-result" type="button" hidden>View</button>
+        </div>
+        <div class="toolbar-actions">
+          <label class="visually-hidden" for="sample-select">Fill with an example</label>
+          <select id="sample-select" class="select-sm">
+            <option value="">Try an example…</option>
+            <option value="high">High-risk patient</option>
+            <option value="moderate">Moderate-risk patient (dementia)</option>
+            <option value="low">Low-risk patient</option>
+          </select>
+          <button class="ghost-btn" type="reset" form="assessment-form"><i data-icon="reset"></i> Clear</button>
+        </div>
+      </div>
+    </header>
+    <div class="toast" id="feedback" role="status" aria-live="polite"></div>
+    <main class="content" id="content">
+      <!-- NEW DISCHARGE -->
+      <section id="assess" role="tabpanel" aria-labelledby="tab-assess" class="assess-grid">
+        <form id="assessment-form" class="stack" novalidate>
+          <div class="card">
+            <header class="card-h"><span class="step">1</span><div><h2>Patient</h2><p>Basic details</p></div></header>
+            <div class="grid2">
+              <div class="field">
+                <label for="f-age">Age</label>
+                <div class="input-suffix"><input id="f-age" name="age" type="number" inputmode="numeric" min="18" max="120" step="1" required placeholder="e.g. 78"><span>years</span></div>
+              </div>
+              <div class="field">
+                <label for="f-stay">Days in hospital</label>
+                <div class="input-suffix"><input id="f-stay" name="stay" type="number" inputmode="decimal" min="0" max="365" step="0.5" required placeholder="e.g. 3"><span>days</span></div>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="coverage-label">Insurance</span>
+              <div class="seg full" role="radiogroup" aria-labelledby="coverage-label">
+                <label><input type="radio" name="coverage" value="medicare" required><span>Medicare</span></label>
+                <label><input type="radio" name="coverage" value="medicaid"><span>Medicaid</span></label>
+                <label><input type="radio" name="coverage" value="dual"><span>Both</span></label>
+                <label><input type="radio" name="coverage" value="other"><span>Other / none</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <header class="card-h"><span class="step">2</span><div><h2>Health history</h2><p>Past stays and conditions</p></div></header>
+            <div class="field">
+              <span class="label" id="prior-label">Hospital stay in the past 12 months?</span>
+              <div class="seg yn" role="radiogroup" aria-labelledby="prior-label">
+                <label><input type="radio" name="prior" value="yes" required><span>Yes</span></label>
+                <label><input type="radio" name="prior" value="no"><span>No</span></label>
+              </div>
+            </div>
+            <fieldset class="field conditions" id="conditions-field">
+              <legend class="label">Conditions on the problem list</legend>
+              <p class="hint">Select all that apply. Conditions that aren't listed don't change the score.</p>
+              <div class="tiles" id="conditions-common"></div>
+              <div class="tiles tiles-end">
+                <label class="tile none"><input type="checkbox" id="no-conditions"><span class="box"><i data-icon="check"></i></span><span>None of these</span></label>
+                <label class="tile none"><input type="checkbox" name="conditions" value="other"><span class="box"><i data-icon="check"></i></span><span>Other condition not listed</span></label>
+              </div>
+              <details id="more-conditions" class="more">
+                <summary><i data-icon="chevron"></i> More conditions</summary>
+                <div class="tiles" id="conditions-more"></div>
+              </details>
+            </fieldset>
+          </div>
+          <div class="card">
+            <header class="card-h"><span class="step">3</span><div><h2>Discharge plan</h2><p>Where they're going and what's set up</p></div></header>
+            <div class="field">
+              <span class="label" id="dest-label">Going to</span>
+              <div class="seg wrap" role="radiogroup" aria-labelledby="dest-label">
+                <label><input type="radio" name="destination" value="Home" required><span>Home</span></label>
+                <label><input type="radio" name="destination" value="Home with HHA"><span>Home with home health</span></label>
+                <label><input type="radio" name="destination" value="SNF"><span>SNF</span></label>
+                <label><input type="radio" name="destination" value="Rehab Facility"><span>Rehab</span></label>
+                <label><input type="radio" name="destination" value="Hospice"><span>Hospice</span></label>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <span class="label" id="followup-label">Follow-up appointment booked?</span>
+                <div class="seg yn" role="radiogroup" aria-labelledby="followup-label">
+                  <label><input type="radio" name="followup" value="yes" required><span>Yes</span></label>
+                  <label><input type="radio" name="followup" value="no"><span>No</span></label>
+                </div>
+              </div>
+              <div class="field">
+                <span class="label" id="social-label">Any social concerns?</span>
+                <div class="seg yn" role="radiogroup" aria-labelledby="social-label" aria-describedby="social-hint">
+                  <label><input type="radio" name="social" value="yes" required><span>Yes</span></label>
+                  <label><input type="radio" name="social" value="no"><span>No</span></label>
+                </div>
+              </div>
+            </div>
+            <p class="hint" id="social-hint">Social concerns: transportation, food, housing, paying for medicines, or no one to help at home.</p>
+          </div>
+          <details class="card coded" id="coded">
+            <summary><i data-icon="chevron"></i> Have coded scores? Enter them instead</summary>
+            <div class="grid2">
+              <div class="field">
+                <label for="f-comorbidity">Elixhauser score</label>
+                <input id="f-comorbidity" name="comorbidity" type="number" inputmode="numeric" min="-19" max="89" step="1">
+              </div>
+              <div class="field">
+                <label for="f-svi">SVI (0–1)</label>
+                <input id="f-svi" name="svi" type="number" inputmode="decimal" min="0" max="1" step="0.01">
+              </div>
+            </div>
+            <p class="hint">These replace the conditions and social concerns questions. Dementia, if ticked, is kept.</p>
+          </details>
+        </form>
+        <aside class="card result" id="result" tabindex="-1" aria-label="Readmission risk" data-risk="">
+          <div id="assessment-placeholder" class="placeholder">
+            <div class="ring" id="ring"><span id="ring-text">0/8</span></div>
+            <h2 id="result-title">Readmission risk</h2>
+            <p>Appears once all eight questions are answered.</p>
+            <p class="missing" id="missing-list"></p>
+          </div>
+          <div id="result-body" hidden>
+            <div class="hero">
+              <span class="eyebrow">Simulated readmission risk</span>
+              <p class="level"><span class="dot" aria-hidden="true"></span><span id="band"></span></p>
+              <p class="hero-sub" id="band-sub"></p>
+              <div class="meter" id="meter" aria-hidden="true">
+                <span data-band="low">Low</span><span data-band="moderate">Moderate</span><span data-band="high">High</span>
+              </div>
+            </div>
+            <div class="result-section">
+              <h3>Main reasons</h3>
+              <ul class="reasons" id="drivers"></ul>
+            </div>
+            <div class="result-section">
+              <h3>Suggested steps for this demo</h3>
+              <ul class="steps" id="next-steps"></ul>
+            </div>
+            <form id="queue-form" class="add">
+              <h3>Add to follow-up list</h3>
+              <div class="field">
+                <label for="q-gap">Reason for follow-up</label>
+                <select id="q-gap" name="gap" required>
+                  <option value="">Select a reason</option>
+                  <option>Book follow-up appointment</option>
+                  <option>Confirm follow-up appointment</option>
+                  <option>Review medications</option>
+                  <option>Post-discharge check-in call</option>
+                  <option>Complete handoff to care team</option>
+                </select>
+              </div>
+              <div class="grid2">
+                <div class="field">
+                  <label for="q-hours">Outreach target</label>
+                  <select id="q-hours" name="hours">
+                    <option value="24">24 hours</option>
+                    <option value="48" selected>48 hours</option>
+                    <option value="72">72 hours</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="q-owner">Assign to</label>
+                  <select id="q-owner" name="owner">
+                    <option value="">Assign later</option>
+                    <option>Coordinator A</option>
+                    <option>Coordinator B</option>
+                    <option>Coordinator C</option>
+                  </select>
+                </div>
+              </div>
+              <p id="target-note" class="hint"></p>
+              <label class="ref-choice"><input id="q-referral" type="checkbox" name="referral"> Start a referral checklist</label>
+              <button class="btn primary block" type="button" id="add-case">Add to follow-up list <i data-icon="arrow-right"></i></button>
+              <p class="hint center">The case moves to your follow-up list.</p>
+            </form>
+          </div>
+        </aside>
+      </section>
+      <!-- FOLLOW-UP LIST -->
+      <section id="queue" role="tabpanel" aria-labelledby="tab-queue" hidden>
+        <div class="stats" id="metrics"></div>
+        <div class="queue-grid">
+          <div class="card list-card">
+            <div class="list-head">
+              <div><h2>Patients</h2><p class="muted small" id="list-count"></p></div>
+              <div class="list-tools">
+                <label class="visually-hidden" for="case-sort">Sort</label>
+                <select id="case-sort" class="select-sm">
+                  <option value="due">Due first</option>
+                  <option value="risk">Highest risk</option>
+                </select>
+              </div>
+            </div>
+            <div class="filters" role="group" aria-label="Filter" id="case-filter">
+              <button type="button" class="filter" data-filter="open" aria-pressed="true">Needs contact</button>
+              <button type="button" class="filter" data-filter="late" aria-pressed="false">Overdue</button>
+              <button type="button" class="filter" data-filter="reached" aria-pressed="false">Reached</button>
+              <button type="button" class="filter" data-filter="referrals" aria-pressed="false">Open referrals</button>
+              <button type="button" class="filter" data-filter="all" aria-pressed="false">All</button>
+            </div>
+            <ul class="cases" id="case-list"></ul>
+          </div>
+          <div class="card detail" id="case-detail" aria-label="Selected case"></div>
+        </div>
+      </section>
+      <!-- MODEL & RESULTS -->
+      <section id="review" hidden>
+        <div class="review-grid">
+          <div class="card">
+            <header class="card-h"><span class="step icon"><i data-icon="chart"></i></span><div><h2>Session results</h2><p>Outcomes unlock 30 days after discharge (+30 days)</p></div></header>
+            <div class="mini-stats" id="session-tiles"></div>
+            <div class="kv" id="observed-metrics"></div>
+            <div class="btn-row">
+              <button type="button" id="export" class="btn secondary"><i data-icon="download"></i> Export session</button>
+              <label class="btn secondary" for="import"><i data-icon="upload"></i> Import session</label>
+              <input type="file" id="import" accept="application/json,.json" class="visually-hidden">
+            </div>
+            <p class="hint">An export saves all fictional cases and notes on this device. Nothing is sent. Import replaces this session.</p>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <header class="card-h"><span class="step icon"><i data-icon="target"></i></span><div><h2>Model performance</h2><p id="model-source">Logistic regression</p></div></header>
+              <div class="kv" id="training-metrics"></div>
+            </div>
+            <div class="card">
+              <header class="card-h"><span class="step icon"><i data-icon="info"></i></span><div><h2>About this demo</h2><p>Read before sharing</p></div></header>
+              <ul class="notes">
+                <li>Trained on synthetic data. Real-world accuracy is unknown.</li>
+                <li>Risk levels: High is 60% or more, Moderate 35% to below 60%, Low under 35%. These are demo cut-offs.</li>
+                <li>Checked conditions become an Elixhauser score (van Walraven weights). Above 5 counts as high. "Other condition not listed" adds 0 points.</li>
+                <li id="dementia-note"></li>
+                <li>"Social concerns" stands in for a high Social Vulnerability Index. This substitute is not validated.</li>
+                <li>Simulated time lets testers skip ahead to see deadlines and 30-day outcomes. It never changes risk levels.</li>
+                <li>Reasons show associations in the data, not causes.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer class="foot">Prince-Peter Yalley · Discharge Follow-up · v0.6.0</footer>
+    </main>
+  </div>
+</div>

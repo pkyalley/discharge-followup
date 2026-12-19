@@ -1,0 +1,60 @@
+{
+  "model_id": "synthetic-logistic-v2",
+  "source": "synthetic_readmissions.csv",
+  "features": [
+    "prior_admission",
+    "dual_eligible",
+    "high_comorbidity",
+    "home_without_hha",
+    "no_followup",
+    "short_stay",
+    "age_over_75",
+    "high_svi",
+    "snf_or_rehab"
+  ],
+  "means": [
+    0.4025,
+    0.3775,
+    0.4525,
+    0.215,
+    0.4075,
+    0.0825,
+    0.42,
+    0.52,
+    0.405
+  ],
+  "scales": [
+    0.49040162112293223,
+    0.4847615393159807,
+    0.4977386362339189,
+    0.41082234603292955,
+    0.49136926033279554,
+    0.2751249716038156,
+    0.49355850717012245,
+    0.49959983987187234,
+    0.4908920451586057
+  ],
+  "weights": [
+    0.7787972270621213,
+    0.388101789687371,
+    0.2329068187222541,
+    0.37222613893964657,
+    0.36245131989987894,
+    0.20379692755918521,
+    0.21545774755302297,
+    0.31722411555026175,
+    -0.1014330410299746
+  ],
+  "intercept": -1.390520273551983,
+  "metrics": {
+    "training_rows": 400,
+    "holdout_rows": 100,
+    "holdout_events": 24,
+    "roc_auc": 0.8089,
+    "average_precision": 0.5686,
+    "brier": 0.1438,
+    "baseline_brier": 0.1824,
+    "cv_roc_auc_mean": 0.7597,
+    "cv_roc_auc_sd": 0.0387
+  }
+}
